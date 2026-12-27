@@ -1,7 +1,11 @@
 import * as THREE from "three";
+import { SHOT_T } from "../data/goal";
 import type { Shot } from "../data/shots";
-import { ballAt, sample, smooth, TRACKS } from "../engine/choreography";
+import { ballAt, sample, smooth, smoothYaw, TRACKS, tvFrame } from "../engine/choreography";
 import type { Actor } from "../engine/Actor";
+
+/** A quién mira Messi en primera persona desde cada instante. */
+const POV_GAZE: [number, string][] = [[-1, "ball"], [1.4, "nacho"], [3.3, "centro24"], [4.6, "goal"], [6.3, "belenguer"], [8.55, "alexis"], [9.25, "luis_garcia"], [11.2, "goal"]];
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** Vibración de cámara en mano: suma de senos, determinista. */
@@ -14,18 +18,16 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
   cam.up.set(0, 1, 0); cam.near = .06; cam.far = 260; let fov = 50; const pos = V(0, 0, 0), tgt = V(0, 0, 0);
   switch (c.type) {
     case "pov": {
-      const h = actors.messi; h.world("head", [0, .085, .105], pos); fov = c.fov ?? 88;
-      const look = c.look ?? "ahead", yaw = look === "scanL" ? Math.sin(u * Math.PI * 1.5) * .75 : look === "scanR" ? -Math.sin(u * Math.PI * 1.5) * .75 : 0;
-      const dir = f.clone().applyAxisAngle(V(0, 1, 0), yaw); const down = look === "boots" ? 1.0 : look === "ball" ? .8 : .3;
-      const ahead = dir.multiplyScalar(Math.cos(down)).add(V(0, -Math.sin(down), 0)); const toBall = ball.clone().sub(pos).normalize();
-      // el balón solo atrae la mirada en horizontal; la inclinación se limita para no pasar de la vertical
-      const flat = V(toBall.x, 0, toBall.z).normalize(), aim = flat.dot(f) > .2 ? V(ahead.x, 0, ahead.z).normalize().lerp(flat, look === "boots" ? .35 : .12).normalize() : f.clone();
-      tgt.copy(pos).addScaledVector(aim, Math.cos(down)).add(V(0, -Math.sin(down), 0));
-      if (look === "boots" || look === "ball") {                  // siempre por delante del cuello: no se ve el interior de la camiseta
-        const gap = pos.clone().sub(h.world("neck01", [0, 0, 0])).dot(f), k = Math.max(0, .30 - gap); pos.addScaledVector(f, k); tgt.addScaledVector(f, k);
-      }
-      const tilt = h.dir("head", [1, 0, 0]).y * .5; cam.up.set(0, 1, 0).addScaledVector(left, tilt); cam.near = .12;
-      if (c.at) { const k = sample(TRACKS[c.at], t), d = V(k.x, .9, k.z).sub(pos).normalize(); if (d.dot(f) > .2) tgt.sub(pos).normalize().lerp(d, .5).add(pos); } break;
+      // Ojos de Messi, estabilizados: el balón y las botas abajo, el siguiente rival arriba.
+      const yaw = smoothYaw(t), sf = V(Math.sin(yaw), 0, Math.cos(yaw)), h = actors.messi.world("head", [0, .085, .105]); fov = c.fov ?? 104; const neck = actors.messi.world("neck01", [0, 0, 0]), fwd = Math.max(.17, V(neck.x - me.x, 0, neck.z - me.z).dot(sf) + .13);
+      const upright = smooth(.9, 1.4, h.y); pos.copy(me).addScaledVector(sf, fwd).setY(1.66).lerp(h.clone().addScaledVector(sf, Math.max(0, fwd - V(h.x - me.x, 0, h.z - me.z).dot(sf))), .28); if (upright < 1) pos.lerp(h.clone().addScaledVector(sf, .12), 1 - upright);
+      const flat = V(0, 0, 0), look = (id: string) => { if (id === "goal") return V(53.4, 0, 1.8); if (id === "ball") return ball.clone(); const k = sample(TRACKS[id], t); return V(k.x, 0, k.z); };
+      const G = POV_GAZE; let k = 0; while (k < G.length - 1 && G[k + 1][0] < t) k++;
+      const dirTo = (id: string) => { const d = look(id).sub(pos).setY(0).normalize(), lim = id === "goal" && t > 10.9 ? 1.5 : .85, a = Math.max(-lim, Math.min(lim, Math.atan2(sf.z * d.x - sf.x * d.z, sf.dot(d)))); return sf.clone().applyAxisAngle(V(0, 1, 0), a * (lim > 1 ? .95 : .85)); };
+      flat.copy(dirTo(G[k][1])); if (k) flat.lerp(dirTo(G[k - 1][1]), 1 - smooth(G[k][0], G[k][0] + .55, t)).normalize();
+      pos.addScaledVector(flat.clone().sub(sf), .15 * upright).addScaledVector(flat, .34 * (1 - upright)).add(V(0, .22 * (1 - upright), 0));                    // la cabeza gira con la mirada: el cuello de la camiseta queda fuera
+      const down = THREE.MathUtils.lerp(.2, c.pitch ?? .70, upright) * (1 - .55 * smooth(SHOT_T - .1, SHOT_T + .25, t));
+      tgt.copy(pos).addScaledVector(flat, Math.cos(down)).add(V(0, -Math.sin(down), 0)); cam.up.addScaledVector(left, Math.sin(m.lean) * .18); cam.near = .1; break;
     }
     case "shoulder": {
       const d = c.dist ?? 2.5; pos.copy(me).addScaledVector(f, -d).addScaledVector(left, -(c.side ?? 1) * .62).add(V(0, c.h ?? 1.78, 0)).add(shake(s, .012));
@@ -42,7 +44,12 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
     case "front": {
       const d = c.dist ?? 5; pos.copy(me).addScaledVector(f, d).addScaledVector(left, c.side ?? .8).setY(c.h ?? 1.1).add(shake(s, .015)); tgt.copy(me).setY(.95); fov = c.fov ?? 38; break;
     }
-    case "tv": { pos.set(m.x * .55 + 4, 21, -66); tgt.copy(me).lerp(ball, .4).setY(.8).add(V(1.2, 0, -1)); fov = c.fov ?? 15; cam.near = 1; break; }
+    case "tv": {
+      // Plató de tribuna; el zoom encuadra a Messi y a los rivales que le disputan el balón.
+      const q = tvFrame(t), open = c.open ? 1 - smooth(c.open[0], c.open[1], t) : 0; pos.set(q.x * .55 + 6, 23, -58); tgt.set(q.x, .8 + open * 7, q.z);
+      const w = Math.max(7.6, q.width + 3.4), goal = smooth(10.9, 12.2, t) * 2.5, d = pos.distanceTo(tgt), v = 2 * Math.atan(((w + goal) * 16) / 9 / 2 / d) * 180 / Math.PI;
+      fov = c.fov ?? THREE.MathUtils.lerp(v, 40, open); cam.near = 1; break;
+    }
     case "net": { pos.set(54.05, 1.25, .9); tgt.copy(ball).lerp(V(49.5, 1, 8), 1 - smooth(.15, .75, u)); fov = c.fov ?? 82; break; }
     case "keeper": { const k = sample(TRACKS.luis_garcia, t); pos.set(k.x + 3.6, .75, k.z - 2.2).add(shake(s, .012)); tgt.set((k.x + m.x) / 2, .75, (k.z + m.z) / 2); fov = c.fov ?? 58; break; }
   }

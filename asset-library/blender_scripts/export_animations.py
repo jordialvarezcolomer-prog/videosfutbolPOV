@@ -157,12 +157,36 @@ CLIPS = {
     "side_shuffle": keyed([(0, READY), (.18, dict(READY, abL=26, hipL=38, knL=38, air=.02)), (.36, dict(READY, abL=16, abR=4)), (.5, dict(READY, abR=-2, abL=6, air=.02)), (.6, READY)], True),
     "receive_left": keyed([(0, dict(READY, sp_pitch=10)), (.18, dict(hipL=48, knL=38, hrL=38, anL=8, knR=26, hipR=16, sp_yaw=-10, saR=48, saL=38, hd_pitch=24)), (.34, dict(hipL=34, knL=46, hrL=42)), (.6, dict(READY, hrL=0))]),
     "touch_outside_left": keyed([(0, RUNR), (.12, dict(hipL=44, knL=48, hrL=-22, anL=-18, saR=46, saL=30, hipR=4, knR=26)), (.24, dict(hipL=52, knL=16, abL=14, hrL=-14, roll=-5)), (.42, dict(RUNR, hrL=0))]),
-    "cut_left": keyed([(0, RUNR), (.14, dict(hipR=34, knR=56, abR=30, anR=14, hipL=20, knL=70, roll=-15, sp_roll=9, yaw=12, saR=52, saL=40, pitch=12, sp_pitch=16)), (.32, dict(hipR=2, knR=14, abR=32, hipL=52, knL=78, abL=16, roll=-20, yaw=28, sp_yaw=12)), (.52, dict(RUNR, hipL=36, yaw=0, roll=-5, sp_yaw=0, sp_roll=0))]),
+    # recorte: apoya fuerte la derecha abierta, el cuerpo cae hacia la izquierda y sale en esa dirección
+    "cut_left": keyed([(0, RUNR), (.10, dict(hipR=40, knR=34, abR=24, anR=12, hipL=6, knL=74, roll=6, sp_roll=-14, sp_yaw=-14, saR=58, saL=44, shL=-10, pitch=8, sp_pitch=14)), (.20, dict(hipR=22, knR=62, abR=34, anR=20, hipL=34, knL=66, abL=4, roll=16, sp_roll=-8, yaw=14, sp_yaw=6)),
+                       (.34, dict(hipR=-6, knR=22, abR=30, anR=-20, hipL=56, knL=60, abL=18, hrL=26, roll=20, sp_roll=0, yaw=26, sp_yaw=16)), (.48, dict(hipL=30, knL=30, hipR=10, knR=84, abR=12, roll=10, yaw=12)), (.62, dict(RUNR, yaw=0, roll=0, sp_yaw=0, sp_roll=0, hrL=0))]),
     "nutmeg_left": keyed([(0, RUNR), (.10, dict(hipL=-8, knL=62, hrL=30, hipR=22, knR=36, abR=6, saR=50, saL=34, hd_pitch=18)), (.20, dict(hipL=30, knL=18, hrL=34, anL=6)), (.32, dict(hipL=48, knL=30, hrL=16, hd_pitch=0)), (.48, dict(RUNR, hrL=0))]),
     "shot_right_lift": keyed([(0, RUNR), (.14, dict(hipL=24, knL=30, anL=6, hipR=-34, knR=94, anR=-30, abR=10, yaw=-14, sp_yaw=20, shL=38, saL=62, shR=-32, saR=34, elL=26, elR=36, pitch=0, sp_pitch=4, roll=8)),
                                (.25, dict(hipL=8, knL=22, hipR=22, knR=34, anR=-34, yaw=8, sp_yaw=-4, hd_pitch=20)), (.36, dict(hipR=74, knR=14, anR=-26, abR=-8, yaw=20, sp_yaw=-18, shL=-26, shR=34, sp_pitch=16, pitch=-6)),
                                (.60, dict(hipR=46, knR=44, anR=0, hipL=30, knL=70, roll=-34, yaw=14, saR=70, saL=50, sp_pitch=22)), (.82, dict(roll=-78, hipR=42, knR=58, hipL=48, knL=84, shR=46, saR=2, elR=78, shL=40, saL=6, elL=70, sp_roll=6)), (1.2, dict(roll=-84, hipR=30, knR=48))]),
     "shot_right": keyed([(0, RUNR), (.16, dict(hipL=26, knL=30, hipR=-36, knR=100, anR=-32, abR=12, yaw=-16, sp_yaw=22, shL=40, saL=60, saR=34)), (.27, dict(hipR=24, knR=30, yaw=8, sp_yaw=-4, hipL=8, knL=20, hd_pitch=20)), (.40, dict(hipR=80, knR=12, yaw=22, sp_yaw=-20, sp_pitch=18, shR=36, shL=-24)), (.72, dict(RUNR, hipR=30, anR=0, abR=0, yaw=0, sp_yaw=0, hd_pitch=0))]),
+    # finta: amaga a la derecha con hombro y cadera y sale por la izquierda
+    "body_feint": keyed([(0, RUNR), (.14, dict(hipR=36, knR=52, abR=26, anR=16, hipL=14, knL=56, roll=-12, sp_roll=-16, sp_yaw=-26, hd_yaw=10, saR=62, saL=30, sp_pitch=22)), (.28, dict(hipR=30, knR=60, abR=32, roll=-14, sp_roll=-20, sp_yaw=-30)),
+                         (.42, dict(hipR=2, knR=26, abR=30, anR=-16, hipL=52, knL=54, abL=20, hrL=20, roll=14, sp_roll=8, sp_yaw=20, saL=58, saR=36)), (.58, dict(hipL=22, knL=30, hipR=18, knR=84, abR=8, roll=8, sp_roll=0)), (.74, dict(RUNR, roll=0, sp_yaw=0, hd_yaw=0, hrL=0))]),
+    # croqueta: interior derecho hacia dentro, el izquierdo lo recoge y empuja adelante
+    "croqueta": keyed([(0, RUNR), (.13, dict(hipR=30, knR=36, hrR=46, abR=10, anR=8, hipL=10, knL=34, abL=10, saL=56, saR=50, sp_roll=6, sp_pitch=20, hd_pitch=14)), (.24, dict(hipR=26, knR=30, abR=-12, hrR=40, roll=8, abL=20, hipL=16, knL=44)),
+                       (.38, dict(hipR=8, knR=30, abR=6, hrR=6, hipL=40, knL=36, hrL=36, abL=8, roll=2, sp_roll=-4)), (.52, dict(hipL=48, knL=20, hrL=10, hipR=-8, knR=44, anR=-18, hd_pitch=0)), (.66, dict(RUNR, hrL=0, hrR=0, roll=0, sp_roll=0))]),
+    # salto por encima de la entrada
+    "hop_over": keyed([(0, RUNR), (.12, dict(hipR=16, knR=48, anR=18, hipL=60, knL=80, sp_pitch=22, saL=60, saR=64, elL=36, elR=40)), (.26, dict(hipL=78, knL=66, hipR=8, knR=70, anR=-24, abR=12, air=.24, saL=78, saR=74, sp_pitch=16)),
+                       (.40, dict(hipL=50, knL=26, hipR=46, knR=96, air=.16)), (.52, dict(hipL=30, knL=36, anL=14, hipR=30, knR=90, air=0, sp_pitch=24)), (.68, dict(RUNR))]),
+    # se va del portero por fuera: toque largo con el exterior y cuerpo muy inclinado
+    "round_keeper": keyed([(0, RUNR), (.12, dict(hipL=34, knL=60, hrL=-16, abL=4, hipR=14, knR=40, roll=8, sp_roll=10, sp_yaw=14, saL=36, shL=-6, saR=50)), (.24, dict(hipL=50, knL=24, hrL=-26, abL=-10, anL=-14, hipR=0, knR=26, roll=-12, sp_roll=-8, sp_yaw=-16)),
+                           (.40, dict(hipL=28, knL=36, abL=0, hipR=44, knR=84, roll=-22, sp_roll=-4, saL=34, shL=-14, elL=50, saR=44, sp_pitch=26)), (.56, dict(hipL=-14, knL=30, anL=-24, hipR=62, knR=62, roll=-20)), (.76, dict(RUNR, roll=0, sp_roll=0, sp_yaw=0, hrL=0))]),
+    # defensa: zancada larga al balón que llega tarde
+    "lunge_miss": keyed([(0, READY), (.16, dict(hipR=56, knR=62, hipL=8, knL=46, sp_pitch=24, saL=46, saR=40)), (.30, dict(hipR=74, knR=20, anR=6, abR=10, hrR=24, hipL=-22, knL=58, anL=-24, abL=8, pitch=12, sp_pitch=30, shL=44, shR=-30, saL=56, saR=52, hd_pitch=-10)),
+                         (.46, dict(hipR=78, knR=42, hipL=-24, knL=64, sp_pitch=36, hd_yaw=24)), (.66, dict(hipR=52, knR=66, hipL=20, knL=70, sp_pitch=30, sp_yaw=20, hd_yaw=44, hrR=0)), (.92, dict(READY, sp_yaw=0, hd_yaw=0))]),
+    # caño: se abre de piernas, mira abajo y se gira
+    "legs_open_beaten": keyed([(0, READY), (.18, dict(abL=30, abR=30, hipL=30, knL=36, hipR=30, knR=36, saL=50, saR=50, sp_pitch=18)), (.36, dict(abL=33, abR=33, hipL=22, knL=26, hipR=22, knR=26, hd_pitch=34, sp_pitch=30)), (.56, dict(abL=22, abR=26, hipL=20, knL=40, hipR=34, knR=54, sp_yaw=-34, hd_yaw=-46, hd_pitch=10, roll=-6)),
+                               (.80, dict(RUNR, abL=4, abR=4, sp_yaw=-10, hd_yaw=-14, roll=0)), (.95, dict(RUNR, sp_yaw=0, hd_yaw=0))]),
+    # pierde pie y se rehace
+    "off_balance": keyed([(0, RUNR), (.16, dict(sp_pitch=36, pitch=20, hipL=64, knL=66, hipR=-6, knR=40, saL=64, saR=70, elL=24, elR=24, roll=-12)), (.34, dict(hipL=30, knL=80, hipR=62, knR=52, pitch=26, sp_pitch=40, roll=10, shR=60)), (.54, dict(hipL=56, knL=50, hipR=4, knR=64, pitch=16, sp_pitch=26, roll=-4)), (.78, dict(RUNR, roll=0))]),
+    "get_up": keyed([(0, dict(READY, roll=-84, hipR=30, knR=48, hipL=48, knL=84, shR=46, saR=2, elR=78, shL=40, saL=6, elL=70, sp_roll=6, sp_pitch=22, pitch=-6, yaw=14)), (.30, dict(roll=-48, pitch=14, hipR=74, knR=106, hipL=62, knL=96, shR=30, saR=34, elR=20)), (.56, dict(roll=-10, pitch=34, sp_pitch=30, hipL=84, knL=88, hipR=22, knR=84, anR=-10, elL=40)),
+                     (.80, dict(roll=0, pitch=14, sp_pitch=20, hipL=50, knL=56, hipR=6, knR=30, anR=0, yaw=0)), (1.0, dict(RUNR, sp_roll=0))]),
     "slide_tackle": keyed([(0, RUNR), (.18, dict(pitch=-26, hipR=52, knR=22, hipL=30, knL=112, hrL=40, abL=16, sp_pitch=24, shL=-46, saL=40, elL=24, shR=20, saR=48)), (.38, dict(pitch=-58, roll=10, hipR=33, knR=5, anR=8, hipL=34, knL=126, abL=34, hrL=78, sp_pitch=38, hd_pitch=16)),
                             (.75, dict(pitch=-64, hipR=27, knR=8)), (1.3, dict(pitch=-52, hipR=42, knR=34, sp_pitch=40)), (1.9, dict(pitch=-36, hipR=70, knR=80, hipL=52, sp_pitch=36))]),
     "stumble": keyed([(0, RUNR), (.18, dict(pitch=30, sp_pitch=32, hipL=70, knL=62, hipR=0, knR=50, shL=48, shR=58, saL=50, saR=50, elL=30, elR=30)), (.42, dict(pitch=62, sp_pitch=30, hipR=66, knR=96, hipL=20, knL=80, hd_pitch=-44)), (.72, dict(pitch=80, sp_pitch=6, hipR=14, knR=52, hipL=6, knL=36, shL=128, shR=122, elL=62, elR=66)), (1.4, dict(hipR=4, knR=20, hipL=2, knL=14))]),
@@ -191,6 +215,19 @@ def _celebrate():
 CLIPS["celebrate_run"] = _celebrate()
 
 
+def _chase(side):
+    """Persecución hombro con hombro: el brazo del lado del rival se extiende para frenarlo."""
+    base, T, _ = gait("sprint"); o = "R" if side == "L" else "L"
+
+    def pose(t):
+        p = base(t); w = math.sin(2 * math.pi * t / T)
+        p.update({f"sh{side}": 58 + 8 * w, f"sa{side}": 26, f"el{side}": 26, f"sr{side}": 0, "splay": .3, "sp_yaw": p["sp_yaw"] * .5 + (-12 if side == "L" else 12)}); return p
+    return pose, T, True
+
+
+CLIPS["chase_reach_left"] = _chase("L"); CLIPS["chase_reach_right"] = _chase("R")
+
+
 def main():
     prof = json.loads((bc.CHAR / REF / "profile.json").read_text())["generated"]
     rig = Rig({k: v for k, v in prof["rest_joints_m"].items()})
@@ -215,7 +252,7 @@ def main():
             for sd in "LR":
                 contacts[sd].append((pts["ball" + sd].z + z, pts["ball" + sd].y))
         c = dict(duration=round(T, 4), loop=loop)
-        if name in GAIT or name == "celebrate_run":      # velocidad real: lo que retrocede el pie apoyado
+        if name in GAIT or name in ("celebrate_run", "chase_reach_left", "chase_reach_right"):      # velocidad real: lo que retrocede el pie apoyado
             v = [(b[1] - a[1]) * n / T for s_ in contacts.values() for a, b in zip(s_, s_[1:]) if a[0] < .022 and b[0] < .022]
             c["speed_mps"] = round(float(np.median(v)), 3); c["foot_strike_phase"] = {"left": 0, "right": .5}
         info[name] = c
@@ -223,7 +260,7 @@ def main():
     out = mh.LIB / "animations"; out.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out / "football_core.glb"), export_format="GLB", export_yup=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_force_sampling=False, export_optimize_animation_size=True, export_skins=True)
-    contact = {"receive_left": .18, "touch_outside_left": .18, "cut_left": .16, "nutmeg_left": .20, "shot_right_lift": .25, "shot_right": .27, "slide_tackle": .38, "gk_rush_dive": .55, "goal_line_slide": .45}
+    contact = {"receive_left": .18, "touch_outside_left": .18, "cut_left": .30, "nutmeg_left": .20, "body_feint": .42, "croqueta": .20, "hop_over": .28, "round_keeper": .24, "lunge_miss": .32, "legs_open_beaten": .34, "off_balance": .20, "get_up": 0, "shot_right_lift": .25, "shot_right": .27, "slide_tackle": .38, "gk_rush_dive": .55, "goal_line_slide": .45}
     for k, v in contact.items():
         info[k]["contact_time"] = v
     (out / "clips.json").write_text(json.dumps(dict(fps=FPS, reference_rig=REF, reference_root_height_m=round(rig.J["root"].z, 4), clips=info), indent=2) + "\n")

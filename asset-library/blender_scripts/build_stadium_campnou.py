@@ -3,7 +3,7 @@
 Coordenadas glTF: +X = ataque del Barça (portería del Getafe en x=+52.5), Y arriba, +Z = banda derecha.
 Aquí (Blender, Z arriba): x igual, y = -z_glTF. Gradas simplificadas a partir de dimensiones aproximadas.
 """
-import math, sys
+import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import bpy
@@ -65,13 +65,16 @@ def pitch_textures():
 
 
 def crowd_texture():
-    """Mosaico de 32 asientos x 8 filas; una fila de textura por escalón."""
-    cw, ch = 64, 128; im = Image.new("RGB", (32 * cw, 8 * ch), (16, 18, 30)); d = ImageDraw.Draw(im)
+    """Mosaico de 64 asientos x 8 filas con dos pasillos de escaleras; una fila de textura por escalón."""
+    cw, ch = 64, 128; im = Image.new("RGB", (64 * cw, 8 * ch), (16, 18, 30)); d = ImageDraw.Draw(im)
     shirts = [(30, 44, 112), (126, 18, 44), (44, 46, 58), (22, 22, 28), (150, 150, 156), (70, 62, 54), (36, 62, 96), (168, 138, 46), (92, 30, 34)]
     skins = [(196, 150, 122), (176, 128, 100), (150, 104, 78), (92, 60, 44)]
     for r in range(8):
-        for c in range(32):
-            x, y = c * cw, r * ch; d.rectangle([x + 4, y + 66, x + 59, y + 127], fill=(34, 48, 108) if (c // 6) % 2 else (104, 28, 48))
+        for c in range(64):
+            x, y = c * cw, r * ch
+            if c % 32 == 0:
+                d.rectangle([x, y, x + cw, y + ch], fill=(92, 92, 98)); d.rectangle([x, y + 58, x + cw, y + 70], fill=(150, 146, 120)); d.rectangle([x, y + 70, x + cw, y + ch], fill=(66, 66, 72)); continue
+            d.rectangle([x + 4, y + 66, x + 59, y + 127], fill=(34, 48, 108) if (c // 6) % 2 else (104, 28, 48))
             if rng.random() < .93:
                 j = rng.integers(-5, 6); u = rng.integers(-10, 8); s = shirts[rng.integers(len(shirts))]; k = skins[rng.choice(4, p=[.45, .3, .15, .1])]
                 b = rng.uniform(.8, 1.35); s = tuple(min(255, int(v * b * 1.25 + 16)) for v in s); k = tuple(min(255, int(v * b)) for v in k); hx = x + 32 + j; hy = y + 34 + u
@@ -112,23 +115,106 @@ def obj(name, V, F, UV, mat):
     o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
 
 
+TIERS = [(22, 1.4, 0, .42, .84, 24), (21, 12.8, 15.5, .52, .80, 28), (24, 26.6, 28.0, .66, .78, 32)]   # filas, altura, retranqueo, contrahuella, huella, tramos entre pasillos
+
+
+def at_ring(off, u):
+    """Punto y tangente del anillo a la fracción de perímetro u."""
+    q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off, 384); a = (u % 1) * s[-1]; i = min(int(np.searchsorted(s, a, "right")) - 1, len(s) - 2); t = q[i + 1] - q[i]; le = np.linalg.norm(t)
+    return q[i] + t * (a - s[i]) / le, t / le
+
+
+def signs_texture():
+    """Atlas emisivo: palcos con luz (arriba), faja con textos (centro) y videomarcador (abajo)."""
+    im = Image.new("RGB", (2048, 1024), (10, 12, 22)); d = ImageDraw.Draw(im)
+    for i in range(32):
+        x = i * 64; w = rng.uniform(.45, 1.0); d.rectangle([x + 4, 16, x + 59, 236], fill=tuple(int(v * w) for v in (214, 176, 116))); d.rectangle([x + 4, 176, x + 59, 236], fill=(44, 34, 34)); d.line([(x + 32, 16), (x + 32, 236)], fill=(30, 28, 34), width=3)
+        for q in range(rng.integers(1, 4)):
+            hx = x + rng.integers(12, 52); d.ellipse([hx - 6, 104, hx + 6, 118], fill=(58, 40, 34)); d.rounded_rectangle([hx - 10, 118, hx + 10, 180], 5, fill=(30, 28, 40))
+    d.rectangle([0, 256, 2048, 383], fill=(22, 36, 104))
+    for i, (t, c) in enumerate([("MÉS QUE UN CLUB", (244, 196, 60)), ("CAMP NOU", (255, 255, 255)), ("BARCELONA", (244, 196, 60)), ("FORÇA BARÇA", (255, 255, 255))]):
+        if i % 2: d.rectangle([i * 512, 256, i * 512 + 511, 383], fill=(130, 18, 44))
+        ft = ImageFont.truetype(FONT, 90)
+        while d.textlength(t, ft) > 450: ft = ImageFont.truetype(FONT, ft.size - 4)
+        d.text((i * 512 + 256, 320), t, font=ft, fill=c, anchor="mm")
+    d.rectangle([0, 400, 1023, 1023], fill=(6, 8, 12)); d.rectangle([14, 414, 1009, 1009], outline=(70, 74, 84), width=8); A = (255, 188, 60); F = lambda z: ImageFont.truetype(FONT, z)
+    d.text((512, 490), "COPA DEL REY", font=F(84), fill=A, anchor="mm")
+    for y, n, g in ((640, "BARCELONA", "1"), (780, "GETAFE", "0")): d.text((70, y), n, font=F(108), fill=(240, 240, 240), anchor="lm"); d.text((930, y), g, font=F(128), fill=A, anchor="mm")
+    d.text((512, 920), "28'", font=F(110), fill=A, anchor="mm"); im.save(OUT / "signs.jpg", quality=90); return OUT / "signs.jpg"
+
+
+def box(name, c, half, mat, t=(1, 0)):
+    """Caja orientada: half = (a lo largo de t, en profundidad, en altura)."""
+    t = np.array([*t, 0.]); n = np.array([-t[1], t[0], 0]); c = np.array(c, float); V = [tuple(c + t * a * half[0] + n * b * half[1] + np.array([0, 0, e * half[2]])) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)]
+    return obj(name, V, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3), (0, 2, 6, 4)], [(0, 0)] * 8, mat)
+
+
+def band(name, off, z0, z1, n_tex, v0, v1, mat, u0=0., u1=1.):
+    """Faja vertical continua alrededor del anillo con textura repetida."""
+    V, F, U = [], [], []; n = n_tex * 8
+    for i in range(n):
+        a, b = at_ring(off, i / n)[0], at_ring(off, (i + 1) / n)[0]; k = len(V); x1 = u0 + (u1 - u0) * (1 - (i % 8) / 8); x0 = x1 - (u1 - u0) / 8
+        V += [(*a, z0), (*b, z0), (*b, z1), (*a, z1)]; U += [(x1, v0), (x0, v0), (x0, v1), (x1, v1)]; F.append((k + 1, k, k + 3, k + 2))
+    obj(name, V, F, U, mat)
+
+
 def bowl():
-    crowd = bc.material("crowd", crowd_texture(), rough=1, spec=0); conc = bc.material("concrete", color=(.018, .022, .045), rough=.95, spec=.1)
-    # (filas, altura inicial, retranqueo inicial, contrahuella, huella)
-    tiers = [(22, 1.4, 0, .42, .84), (21, 12.8, 15.5, .52, .80), (24, 26.6, 28.0, .66, .78)]
-    V, F, UV, CV, CF, CU = [], [], [], [], [], []
-    for ti, (rows, h0, r0, rise, run) in enumerate(tiers):
+    crowd = bc.material("crowd", crowd_texture(), rough=1, spec=0); conc = bc.material("concrete", color=(.035, .045, .10), rough=.95, spec=.1); step = bc.material("stand_steps", color=(.045, .05, .075), rough=.95, spec=.1)
+    seatb = bc.material("seats_blue", color=(.02, .04, .22), rough=.6); seatr = bc.material("seats_red", color=(.22, .012, .04), rough=.6); stair = bc.material("stairs", color=(.30, .30, .31), rough=.9); dark = bc.material("vomitory", color=(.004, .004, .006), rough=1); rail = bc.material("rail", color=(.55, .56, .6), rough=.4)
+    signs = bc.material("signs_emissive", signs_texture(), rough=.6)
+    V, F, UV, CV, CF, CU, SV, SF, seats, chairs = [], [], [], [], [], [], [], [], [], {0: ([], []), 1: ([], [])}
+    for ti, (rows, h0, r0, rise, run, blocks) in enumerate(TIERS):
         for r in range(rows):
-            off = r0 + r * run; q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off); z = h0 + r * rise; n = len(q); b = len(V); us = round(s[-1] / (.55 * 32)) / s[-1]; sh = rng.random()
-            back = ring(L / 2 + 10.5 + off + .30, W / 2 + 9 + off + .30)[0]
-            for i in range(n):                                   # panel de público inclinado hacia el campo
-                V += [(q[i, 0], q[i, 1], z), (back[i, 0], back[i, 1], z + .92)]; v = (r % 8) / 8; UV += [(s[i] * us + sh, 1 - v - .125), (s[i] * us + sh, 1 - v)]
+            off = r0 + r * run; q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off, 192); z = h0 + r * rise; n = len(q)
+            if ti == 0:                                          # grada baja: escalones y butacas reales; el público 3D se instancia desde crowd_seats.json
+                back = ring(L / 2 + 10.5 + off + run, W / 2 + 9 + off + run, 192)[0]; b = len(SV)
+                for i in range(n): SV += [(*q[i], z - rise), (*q[i], z), (*back[i], z)]
+                for i in range(n - 1): SF += [(b + 3 * i + 3, b + 3 * i, b + 3 * i + 1, b + 3 * i + 4), (b + 3 * i + 4, b + 3 * i + 1, b + 3 * i + 2, b + 3 * i + 5)]
+                per = round(s[-1] / blocks / .56)
+                qq, ss = ring(L / 2 + 10.5 + off + .45, W / 2 + 9 + off + .45, 384)
+                for bl in range(blocks):
+                    for c in range(1, per - 1):
+                        u = (bl + (c + .5) / per) / blocks; a = u * ss[-1]; i = min(int(np.searchsorted(ss, a, "right")) - 1, len(ss) - 2); t = qq[i + 1] - qq[i]; t = t / np.linalg.norm(t); p = qq[i] + t * (a - ss[i]); m = np.array([-t[1], t[0]]); m = m if m @ p < 0 else -m
+                        CVv, CFf = chairs[(bl // 2) % 2]; k = len(CVv); e = p - m * .12
+                        for w, hh in ((-.23, .25), (.23, .25), (.23, .72), (-.23, .72)): CVv.append((*(e + t * w - m * (.1 if hh > .5 else 0)), z + hh))
+                        CFf.append((k, k + 1, k + 2, k + 3))
+                        if rng.random() < .95: seats.append([round(p[0] * 100), round(z * 100), round(-p[1] * 100), round(math.atan2(m[0], -m[1]) * 1000)])
+                continue
+            b = len(V); back = ring(L / 2 + 10.5 + off + .30, W / 2 + 9 + off + .30, 192)[0]
+            for i in range(n):
+                V += [(*q[i], z), (*back[i], z + .92)]; v = (r % 8) / 8; u = s[i] / s[-1] * blocks / 2; UV += [(u, 1 - v - .125), (u, 1 - v)]
             F += [(b + 2 * i + 2, b + 2 * i, b + 2 * i + 1, b + 2 * i + 3) for i in range(n - 1)]
         for off, z0, z1 in ((r0 - .4, h0 - (1.4 if ti == 0 else 2.6), h0 + .35), (r0 + rows * run + .3, h0 + rows * rise - .5, h0 + rows * rise + 1.6)):
-            q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off); b = len(CV); n = len(q)
-            for i in range(n): CV += [(q[i, 0], q[i, 1], z0), (q[i, 0], q[i, 1], z1)]; CU += [(0, 0)] * 2
+            q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off, 192); b = len(CV); n = len(q)
+            for i in range(n): CV += [(*q[i], z0), (*q[i], z1)]; CU += [(0, 0)] * 2
             CF += [(b + 2 * i + 2, b + 2 * i, b + 2 * i + 1, b + 2 * i + 3) for i in range(n - 1)]
-    obj("crowd", V, F, UV, crowd); obj("concrete", CV, CF, CU, conc)
+        for bl in range(blocks):                                  # escaleras (grada baja), vomitorios y barandillas
+            u = bl / blocks
+            if ti == 0:
+                for r in range(rows): p, t = at_ring(r0 + r * run + .42, u); box("stairs", (*p, h0 + r * rise + .02), (.52, .42, .04), stair, t)
+            if bl % 2 == 0:
+                rr = 9; off = r0 + rr * run; p, t = at_ring(off, u + .5 / blocks / 6); z = h0 + rr * rise; box("vomitory", (*p, z + 1.05), (1.5, .55, 1.15), dark, t); box("vomitory_frame", (*p, z + 2.3), (1.75, .65, .12), conc, t)
+                for q_ in (-1, 1): box("vomitory_frame", (*(p + t * q_ * 1.62), z + 1.05), (.12, .65, 1.25), conc, t)
+        for i in range(blocks * 8):
+            p, t = at_ring(r0 - .35, i / (blocks * 8)); box("rail", (*p, h0 + .75), (.025, .025, .42), rail, t)
+        q, s = ring(L / 2 + 10.5 + r0 - .35, W / 2 + 9 + r0 - .35, 192); b = len(CV)
+    obj("crowd", V, F, UV, crowd); obj("concrete", CV, CF, CU, conc); obj("steps", SV, SF, [(0, 0)] * len(SV), step)
+    for k, m in ((0, seatb), (1, seatr)): obj("seats", chairs[k][0], chairs[k][1], [(0, 0)] * len(chairs[k][0]), m)
+    band("rail", -.35, 2.52, 2.58, 24, 0, 0, rail)
+    band("boxes", 18.6 - 3.3, 10.3, 12.5, 26, .765, .99, signs); band("fascia_1", 15.0, 12.55, 13.3, 12, .627, .749, signs); band("fascia_2", 27.4, 24.7, 26.2, 10, .627, .749, signs)
+    (OUT / "crowd_seats.json").write_text(json.dumps(seats, separators=(",", ":"))); print("asientos 3D", len(seats))
+    # videomarcadores sobre los dos fondos, mirando al campo
+    for sx in (-1, 1):
+        x = sx * (L / 2 + 47); w = 9.5; box("scoreboard_frame", (x + sx * .7, 0, 50.5), (w + .5, .5, 5.9), conc, (0, 1)); y = [w, -w] if sx > 0 else [-w, w]
+        obj("scoreboard", [(x, y[0], 45), (x, y[1], 45), (x, y[1], 56), (x, y[0], 56)], [(0, 1, 2, 3)], [(0, 0), (.5, 0), (.5, .609), (0, .609)], signs)
+        for q_ in (-6, 6): box("scoreboard_leg", (x + sx * 1, q_, 42), (.3, .3, 4), conc)
+    # estructura de la visera: cerchas y tirantes
+    for x in range(-60, 61, 10):
+        box("truss", (x, W / 2 + 41, 49.6), (.16, 20, .35), rail); box("truss_post", (x, W / 2 + 59, 45), (.3, .3, 6), conc)
+    # torres de focos en las esquinas
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = np.array([sx * 82., sy * 66.]); box("mast", (*c, 34), (.8, .8, 34), conc)
     # visera de tribuna (lado -Z del campo, detrás de la cámara de TV)
     roof = bc.material("roof", color=(.16, .17, .2), rough=.7); y0 = W / 2 + 9
     obj("roof", [(-62, y0 + 12, 47), (62, y0 + 12, 47), (62, y0 + 52, 50), (-62, y0 + 52, 50)], [(0, 1, 2, 3)], [(0, 0)] * 4, roof)
@@ -197,6 +283,9 @@ def extras():
             bpy.ops.mesh.primitive_cube_add(location=(cx + (i - 4) * .7, 39.5, .8)); o = bpy.context.object; o.scale = (.27, .06, .4); o.data.materials.append(b)
         obj("dugout", [(cx - 3.6, 40.0, 0), (cx + 3.6, 40.0, 0), (cx + 3.6, 40.0, 1.9), (cx - 3.6, 40.0, 1.9), (cx - 3.6, 38.5, 2.1), (cx + 3.6, 38.5, 2.1)], [(0, 1, 2, 3), (3, 2, 5, 4)], [(0, 0)] * 6, b)
     bpy.ops.mesh.primitive_cube_add(location=(0, 42.2, 1.2)); o = bpy.context.object; o.name = "tunnel"; o.scale = (2.2, .9, 1.25); o.data.materials.append(d)
+    # segunda línea de vallas y cámaras de TV a pie de campo; las personas se instancian en la escena
+    for x, y in ((56.2, 14), (56.2, -13), (20, -37.6), (-12, -37.6)):
+        box("tv_cam", (x, y, 1.45), (.34, .14, .17), d); box("tv_cam_lens", (x - .4 if x > 50 else x, y if x > 50 else y + .4, 1.45), (.12, .1, .1), b); box("tv_cam_leg", (x, y, .65), (.05, .05, .65), d)
     g = bc.material("track", color=(.055, .10, .035), rough=1)
     o = obj("surround", [(-75, -55, -.02), (75, -55, -.02), (75, 55, -.02), (-75, 55, -.02)], [(0, 1, 2, 3)], [(0, 0)] * 4, g)
 
@@ -206,6 +295,13 @@ def main():
     pitch_textures(); bowl(); boards(); goal(1); goal(-1); extras()
     pm = bc.material("pitch", OUT / "pitch_color.jpg", rough=.9, spec=.15); hx, hy = 56.5, 56.5 * 2688 / 4096
     obj("pitch", [(-hx, -hy, 0), (hx, -hy, 0), (hx, hy, 0), (-hx, hy, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], pm)
+    groups = {}                                                   # una malla por material: menos llamadas de dibujo
+    for o in list(bpy.data.objects):
+        if o.type == "MESH" and not o.name.startswith("net_"): groups.setdefault(o.data.materials[0].name, []).append(o)
+    for name, os_ in groups.items():
+        if len(os_) > 1:
+            with bpy.context.temp_override(active_object=os_[0], object=os_[0], selected_objects=os_, selected_editable_objects=os_): bpy.ops.object.join()
+        os_[0].name = name
     out = OUT / "camp_nou_2007.glb"
     bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_animations=False)
     print("OK estadio", out.stat().st_size)

@@ -10,7 +10,10 @@ Messi vs. Getafe (18-04-2007) en Remotion + React Three Fiber, 1080x1920 a 60 FP
 ```bash
 npm install
 npm run studio
-npm run render:test
+npm run render
 ```
 
-Con GPU: `REMOTION_GL=angle npm run render:test`.
+Con GPU: `REMOTION_GL=angle npm run render`.
+
+La edición por defecto (`GOAL_SHOTS`) muestra la jugada entera desde la televisión y después en primera persona.
+`npm run check:contacts` comprueba sin renderizar que nadie se atraviesa, que la bota toca el balón y que ningún pie se hunde.

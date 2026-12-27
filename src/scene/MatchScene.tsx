@@ -8,6 +8,7 @@ import type { Shot } from "../data/shots";
 import { Actor, buildClips } from "../engine/Actor";
 import { ballAt, ballRoll, TRACKS } from "../engine/choreography";
 import { placeCamera } from "./cameras";
+import { useCrowd } from "./Crowd";
 
 const url = (m: string) => staticFile(`characters/${m}/${m.split("/").pop()}.glb`);
 const IDS = Object.keys(ACTORS);
@@ -37,8 +38,9 @@ function useStadium() {
       m.receiveShadow = /pitch|surround/.test(mat.name); m.castShadow = /goal_post/.test(mat.name);
       if (mat.map) mat.map.anisotropy = 16;
       if (mat.name === "crowd") { mat.map!.wrapS = mat.map!.wrapT = THREE.RepeatWrapping; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .62; mat.side = THREE.DoubleSide; mat.color.set("#8a8a90"); }
+      if (mat.name === "signs_emissive") { mat.side = THREE.DoubleSide; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .8; mat.map!.wrapS = THREE.RepeatWrapping; }
       if (mat.name === "boards") { mat.side = THREE.DoubleSide; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .22; }
-      if (/net|corner|bench|roof|concrete/.test(mat.name)) { mat.side = THREE.DoubleSide; if (/roof/.test(mat.name)) m.material = new THREE.MeshBasicMaterial({ color: "#0a0d16", side: THREE.DoubleSide }); }
+      if (/net|corner|bench|roof|concrete|seats|stand_steps|rail/.test(mat.name)) { mat.side = THREE.DoubleSide; if (/roof/.test(mat.name)) m.material = new THREE.MeshBasicMaterial({ color: "#161a26", side: THREE.DoubleSide }); }
       if (m.name === "net_R") { net = m; m.geometry = m.geometry.clone(); m.geometry.userData.base = (m.geometry.attributes.position.array as Float32Array).slice(); }
       if (mat.name === "pitch") {
         mat.envMapIntensity = .5;
@@ -49,7 +51,7 @@ function useStadium() {
             .replace("#include <map_fragment>", `#include <map_fragment>
               float gd=distance(cameraPosition,vW);float gk=1.-smoothstep(8.,45.,gd);
               vec3 d1=texture2D(uDet,vW.xz*.95).rgb,d2=texture2D(uDet,vec2(vW.z,-vW.x)*.37).rgb;
-              diffuseColor.rgb*=mix(vec3(.82),(d1*.8+d2*.7)*1.12,gk);`)
+              float ln=smoothstep(.25,.5,diffuseColor.b);diffuseColor.rgb*=mix(vec3(.82),mix((d1*.8+d2*.7)*1.12,vec3(.62)+d1*.3,ln),gk);`)
             .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
               vec3 gn=texture2D(uNor,vW.xz*.95).xyz*2.-1.;normal=normalize(normal+(viewMatrix*vec4(gn.x,0.,-gn.y,0.)).xyz*.75*gk);`);
         };
@@ -57,6 +59,17 @@ function useStadium() {
     });
     return { st, net };
   }, [scene, detail, normal]);
+}
+
+/** Halo de los focos: torres de esquina y borde superior del anillo. */
+function useGlow() {
+  return useMemo(() => {
+    const n = 64, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x - 31.5, y - 31.5) / 31.5, a = Math.max(0, 1 - r); d.set([255, 246, 226, Math.min(255, 255 * (a ** 3.2 + (r < .16 ? 1 : 0)))], (y * n + x) * 4); }
+    const tex = new THREE.DataTexture(d, n, n); tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true; const g = new THREE.Group(), m = new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: new THREE.Color(1.6, 1.55, 1.45) });
+    const add = (x: number, y: number, z: number, s: number) => { const p = new THREE.Sprite(m); p.position.set(x, y, z); p.scale.setScalar(s); g.add(p); };
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) add(sx * (82 - i * 1.5), 69 + j * 1.9, sz * (62.5 + i * 1.5), 5);
+    return g;
+  }, []);
 }
 
 const BLADES = 44000, FIELD = 2.6;
@@ -90,7 +103,7 @@ function fillBlades(mesh: THREE.InstancedMesh, cx: number, cz: number) {
 
 export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: number }> = ({ shot, u, t, seconds }) => {
   const anim = useGLTF(ANIM), models = useGLTF(IDS.map((i) => url(ACTORS[i].model))), ballG = useGLTF(BALL), flagG = useGLTF(FLAG);
-  const { scene, camera } = useThree(); const env = useStadiumEnvironment(); const { st, net } = useStadium(); const blades = useBlades();
+  const { scene, camera } = useThree(); const env = useStadiumEnvironment(); const { st, net } = useStadium(); const blades = useBlades(); const crowd = useCrowd(); const glow = useGlow();
   const actors = useMemo(() => { const c = buildClips(anim); return Object.fromEntries(IDS.map((id, i) => [id, new Actor(id, models[i], c, TRACKS[id])])); }, [anim, models]);
   const ball = useMemo(() => { const b = ballG.scene.clone(true); b.traverse((o) => { o.castShadow = true; }); return b; }, [ballG]);
   const lights = useMemo(() => {
@@ -104,6 +117,7 @@ export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: n
   useMemo(() => { const h = actors.linier?.bones.get("wrist_R"); if (h && !h.getObjectByName("flagprop")) { const f = flagG.scene.clone(true); f.name = "flagprop"; f.rotation.set(Math.PI, 0, 0); f.position.set(-.06, -.05, .03); h.add(f); } }, [actors, flagG]);
 
   useFrame(() => {
+    crowd.update(t);
     scene.environment = env; scene.environmentIntensity = .7; scene.background = COL.set("#070b18").clone();
     const cam = camera as THREE.PerspectiveCamera; const pov = shot.cam.type === "pov";
     actors.messi.update(t, { lookAtBall: .75 }); actors.messi.group.updateMatrixWorld(true);
@@ -126,7 +140,7 @@ export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: n
   }, -1);
 
   return (<>
-    <primitive object={st} /><primitive object={lights.g} /><primitive object={ball} /><primitive object={blades} />
+    <primitive object={st} /><primitive object={lights.g} /><primitive object={ball} /><primitive object={blades} /><primitive object={crowd.mesh} /><primitive object={glow} />
     {IDS.map((id) => <primitive key={id} object={actors[id].group} />)}
   </>);
 };

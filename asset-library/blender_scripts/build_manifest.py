@@ -10,7 +10,7 @@ for f in sorted((L / "characters").rglob("profile.json")):
 clips = J(L / "animations/clips.json")
 m = dict(version=1, units="metros", up="+Y", forward="+Z", skeleton="todos los huesos en orientación identidad: cualquier clip sirve para cualquier personaje",
          characters=chars, animations=dict(glb="animations/football_core.glb", fps=clips["fps"], clips=clips["clips"]),
-         stadiums=[dict(id="camp_nou_2007", glb="stadiums/camp_nou_2007.glb", pitch_m=[105, 68], net_meshes=["net_L", "net_R"])],
+         stadiums=[dict(id="camp_nou_2007", glb="stadiums/camp_nou_2007.glb", pitch_m=[105, 68], crowd_seats="stadiums/crowd_seats.json", net_meshes=["net_L", "net_R"])],
          props=[dict(id=f.stem, glb=str(f.relative_to(L))) for f in sorted((L / "props").glob("*.glb"))],
          audio=[str(f.relative_to(L)) for f in sorted((L / "audio").glob("*.wav"))], broadcast_packages=["broadcast_packages/tv_2007"])
 (L / "library_manifest.json").write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n")

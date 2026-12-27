@@ -5,9 +5,10 @@
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
-    "render:test": "remotion render CameraTest out/camera-test.mp4",
+    "render": "remotion render MessiGetafe out/messi-getafe.mp4",
     "library:roster": "python3 asset-library/blender_scripts/define_roster.py",
-    "library:build": "bash asset-library/build_all.sh"
+    "library:build": "bash asset-library/build_all.sh",
+    "check:contacts": "tsx scripts/check-contacts.mts --strict"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -21,5 +22,11 @@
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16"
   }
 }
