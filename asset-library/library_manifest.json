@@ -1,0 +1,685 @@
+{
+  "version": 1,
+  "units": "metros",
+  "up": "+Y",
+  "forward": "+Z",
+  "skeleton": "todos los huesos en orientación identidad: cualquier clip sirve para cualquier personaje",
+  "characters": [
+    {
+      "id": "deco_2007",
+      "name": "Deco",
+      "number": 20,
+      "kit": "barca_home_0607",
+      "height_cm": 174,
+      "glb": "characters/deco_2007/deco_2007.glb",
+      "profile": "characters/deco_2007/profile.json",
+      "triangles": 59772,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "etoo_2007",
+      "name": "Samuel Eto'o",
+      "number": 9,
+      "kit": "barca_home_0607",
+      "height_cm": 180,
+      "glb": "characters/etoo_2007/etoo_2007.glb",
+      "profile": "characters/etoo_2007/profile.json",
+      "triangles": 58290,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/alexis",
+      "name": "Alexis Ruano",
+      "number": 4,
+      "kit": "getafe_away_0607",
+      "height_cm": 182,
+      "glb": "characters/getafe_defenders_2007/alexis/alexis.glb",
+      "profile": "characters/getafe_defenders_2007/alexis/profile.json",
+      "triangles": 59416,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/belenguer",
+      "name": "David Belenguer",
+      "number": 2,
+      "kit": "getafe_away_0607",
+      "height_cm": 183,
+      "glb": "characters/getafe_defenders_2007/belenguer/belenguer.glb",
+      "profile": "characters/getafe_defenders_2007/belenguer/profile.json",
+      "triangles": 59632,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/cortes",
+      "name": "David Cortés",
+      "number": 14,
+      "kit": "getafe_away_0607",
+      "height_cm": 175,
+      "glb": "characters/getafe_defenders_2007/cortes/cortes.glb",
+      "profile": "characters/getafe_defenders_2007/cortes/profile.json",
+      "triangles": 57146,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/luis_garcia_gk",
+      "name": "Luis García",
+      "number": 13,
+      "kit": "getafe_gk_0607",
+      "height_cm": 185,
+      "glb": "characters/getafe_defenders_2007/luis_garcia_gk/luis_garcia_gk.glb",
+      "profile": "characters/getafe_defenders_2007/luis_garcia_gk/profile.json",
+      "triangles": 60012,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/nacho",
+      "name": "Nacho Pérez",
+      "number": 21,
+      "kit": "getafe_away_0607",
+      "height_cm": 180,
+      "glb": "characters/getafe_defenders_2007/nacho/nacho.glb",
+      "profile": "characters/getafe_defenders_2007/nacho/profile.json",
+      "triangles": 59396,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/paredes",
+      "name": "Javier Paredes",
+      "number": 3,
+      "kit": "getafe_away_0607",
+      "height_cm": 173,
+      "glb": "characters/getafe_defenders_2007/paredes/paredes.glb",
+      "profile": "characters/getafe_defenders_2007/paredes/profile.json",
+      "triangles": 59826,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "getafe_defenders_2007/reference_24",
+      "name": "Centrocampista (24 en la referencia)",
+      "number": 24,
+      "kit": "getafe_away_0607",
+      "height_cm": 178,
+      "glb": "characters/getafe_defenders_2007/reference_24/reference_24.glb",
+      "profile": "characters/getafe_defenders_2007/reference_24/profile.json",
+      "triangles": 59386,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": "Identidad sin confirmar"
+    },
+    {
+      "id": "gudjohnsen_2007",
+      "name": "Eidur Gudjohnsen",
+      "number": 7,
+      "kit": "barca_home_0607",
+      "height_cm": 185,
+      "glb": "characters/gudjohnsen_2007/gudjohnsen_2007.glb",
+      "profile": "characters/gudjohnsen_2007/profile.json",
+      "triangles": 59256,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": "Aparece en el vídeo de referencia"
+    },
+    {
+      "id": "iniesta_2007",
+      "name": "Andrés Iniesta",
+      "number": 24,
+      "kit": "barca_home_0607",
+      "height_cm": 171,
+      "glb": "characters/iniesta_2007/iniesta_2007.glb",
+      "profile": "characters/iniesta_2007/profile.json",
+      "triangles": 57188,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "jorquera_2007",
+      "name": "Albert Jorquera",
+      "number": 25,
+      "kit": "barca_gk_0607",
+      "height_cm": 183,
+      "glb": "characters/jorquera_2007/jorquera_2007.glb",
+      "profile": "characters/jorquera_2007/profile.json",
+      "triangles": 59862,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "messi_2007",
+      "name": "Lionel Messi",
+      "number": 19,
+      "kit": "barca_home_0607",
+      "height_cm": 169,
+      "glb": "characters/messi_2007/messi_2007.glb",
+      "profile": "characters/messi_2007/profile.json",
+      "triangles": 60246,
+      "joints": 41,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [
+        "hair_B1",
+        "hair_B2",
+        "hair_L1",
+        "hair_L2",
+        "hair_R1",
+        "hair_R2"
+      ],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "puyol_2007",
+      "name": "Carles Puyol",
+      "number": 5,
+      "kit": "barca_home_0607",
+      "height_cm": 178,
+      "glb": "characters/puyol_2007/puyol_2007.glb",
+      "profile": "characters/puyol_2007/profile.json",
+      "triangles": 59214,
+      "joints": 41,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [
+        "hair_B1",
+        "hair_B2",
+        "hair_L1",
+        "hair_L2",
+        "hair_R1",
+        "hair_R2"
+      ],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "referee_2007/assistant_1",
+      "name": "Juez de línea 1",
+      "number": null,
+      "kit": "referee_0607",
+      "height_cm": 177,
+      "glb": "characters/referee_2007/assistant_1/assistant_1.glb",
+      "profile": "characters/referee_2007/assistant_1/profile.json",
+      "triangles": 59568,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "referee_2007/assistant_2",
+      "name": "Juez de línea 2",
+      "number": null,
+      "kit": "referee_0607",
+      "height_cm": 175,
+      "glb": "characters/referee_2007/assistant_2/assistant_2.glb",
+      "profile": "characters/referee_2007/assistant_2/profile.json",
+      "triangles": 59834,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "referee_2007/perez_burrull",
+      "name": "Pérez Burrull",
+      "number": null,
+      "kit": "referee_0607",
+      "height_cm": 180,
+      "glb": "characters/referee_2007/perez_burrull/perez_burrull.glb",
+      "profile": "characters/referee_2007/perez_burrull/profile.json",
+      "triangles": 57016,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "xavi_2007",
+      "name": "Xavi Hernández",
+      "number": 6,
+      "kit": "barca_home_0607",
+      "height_cm": 170,
+      "glb": "characters/xavi_2007/xavi_2007.glb",
+      "profile": "characters/xavi_2007/profile.json",
+      "triangles": 57324,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    },
+    {
+      "id": "zambrotta_2007",
+      "name": "Gianluca Zambrotta",
+      "number": 11,
+      "kit": "barca_home_0607",
+      "height_cm": 181,
+      "glb": "characters/zambrotta_2007/zambrotta_2007.glb",
+      "profile": "characters/zambrotta_2007/profile.json",
+      "triangles": 59696,
+      "joints": 35,
+      "morph_targets": [
+        "blink",
+        "eyesWide",
+        "squint",
+        "browsUp",
+        "browsDown",
+        "mouthOpen",
+        "smile",
+        "effort",
+        "pucker"
+      ],
+      "hair_bones": [],
+      "animations": "animations/football_core.glb",
+      "note": null
+    }
+  ],
+  "animations": {
+    "glb": "animations/football_core.glb",
+    "fps": 60,
+    "clips": {
+      "idle": {
+        "duration": 2.8,
+        "loop": true
+      },
+      "defend_ready": {
+        "duration": 1.4,
+        "loop": true
+      },
+      "side_shuffle": {
+        "duration": 0.6,
+        "loop": true
+      },
+      "receive_left": {
+        "duration": 0.6,
+        "loop": false,
+        "contact_time": 0.18
+      },
+      "touch_outside_left": {
+        "duration": 0.42,
+        "loop": false,
+        "contact_time": 0.18
+      },
+      "cut_left": {
+        "duration": 0.52,
+        "loop": false,
+        "contact_time": 0.16
+      },
+      "nutmeg_left": {
+        "duration": 0.48,
+        "loop": false,
+        "contact_time": 0.2
+      },
+      "shot_right_lift": {
+        "duration": 1.2,
+        "loop": false,
+        "contact_time": 0.25
+      },
+      "shot_right": {
+        "duration": 0.72,
+        "loop": false,
+        "contact_time": 0.27
+      },
+      "slide_tackle": {
+        "duration": 1.9,
+        "loop": false,
+        "contact_time": 0.38
+      },
+      "stumble": {
+        "duration": 1.4,
+        "loop": false
+      },
+      "gk_rush_dive": {
+        "duration": 2.0,
+        "loop": false,
+        "contact_time": 0.55
+      },
+      "goal_line_slide": {
+        "duration": 1.8,
+        "loop": false,
+        "contact_time": 0.45
+      },
+      "celebrate_run": {
+        "duration": 0.58,
+        "loop": true,
+        "speed_mps": 4.517,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      },
+      "celebrate_arms": {
+        "duration": 1.6,
+        "loop": false
+      },
+      "hands_on_head": {
+        "duration": 2.6,
+        "loop": false
+      },
+      "referee_whistle": {
+        "duration": 1.8,
+        "loop": false
+      },
+      "point_forward": {
+        "duration": 1.2,
+        "loop": false
+      },
+      "wave_flag": {
+        "duration": 1.5,
+        "loop": false
+      },
+      "walk": {
+        "duration": 1.04,
+        "loop": true,
+        "speed_mps": 1.035,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      },
+      "jog": {
+        "duration": 0.72,
+        "loop": true,
+        "speed_mps": 3.022,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      },
+      "run": {
+        "duration": 0.58,
+        "loop": true,
+        "speed_mps": 4.517,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      },
+      "sprint": {
+        "duration": 0.49,
+        "loop": true,
+        "speed_mps": 6.433,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      },
+      "dribble": {
+        "duration": 0.46,
+        "loop": true,
+        "speed_mps": 4.817,
+        "foot_strike_phase": {
+          "left": 0,
+          "right": 0.5
+        }
+      }
+    }
+  },
+  "stadiums": [
+    {
+      "id": "camp_nou_2007",
+      "glb": "stadiums/camp_nou_2007.glb",
+      "pitch_m": [
+        105,
+        68
+      ],
+      "net_meshes": [
+        "net_L",
+        "net_R"
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "assistant_flag",
+      "glb": "props/assistant_flag.glb"
+    },
+    {
+      "id": "ball_t90_aerow2_0607",
+      "glb": "props/ball_t90_aerow2_0607.glb"
+    },
+    {
+      "id": "boot_f50_tunit_2007_left",
+      "glb": "props/boot_f50_tunit_2007_left.glb"
+    },
+    {
+      "id": "water_bottle",
+      "glb": "props/water_bottle.glb"
+    }
+  ],
+  "audio": [
+    "audio/crowd_loop.wav",
+    "audio/crowd_roar.wav",
+    "audio/cut.wav",
+    "audio/heartbeat.wav",
+    "audio/kick.wav",
+    "audio/net.wav",
+    "audio/touch.wav",
+    "audio/whistle.wav",
+    "audio/whoosh.wav"
+  ],
+  "broadcast_packages": [
+    "broadcast_packages/tv_2007"
+  ]
+}

@@ -23,7 +23,7 @@ P("messi_2007", "Lionel Messi", 19, B, 169, .50, .40,
    "nose/nose-point-width": .35, "nose/nose-hump": .2, "nose/nose-scale-vert": .15, "mouth/mouth-scale-horiz": .1, "mouth/mouth-upperlip-volume": -.35,
    "mouth/mouth-lowerlip-volume": -.1, "chin/chin-width": -.25, "chin/chin-prominent": .15, "cheek/cheek-bones": .15, "cheek/cheek-volume": -.15,
    "eyes/eye-scale": -.12, "eyes/eye-trans": -.1, "forehead/forehead-scale-vert": -.1, "ears/ear-wing": .25},
-  CAU, [1.0, .93, .88], "brown", 6, H("long01", [44, 29, 20], long=True, length=.33, hug=.42, brow_color=[52, 36, 26]),
+  CAU, [1.0, .93, .88], "brown", 6, H("long01", [44, 29, 20], long=True, length=.47, hug=.42, brow_color=[52, 36, 26]),
   "Messi", (WH, [38, 78, 170]), lod="hero", age=19, foot="left", armspan_note="zancada corta, centro de gravedad bajo")
 P("xavi_2007", "Xavi Hernández", 6, B, 170, .52, .42,
   {"head/head-oval": .3, "nose/nose-scale-vert": .3, "nose/nose-hump": .35, "nose/nose-scale-depth": .2, "chin/chin-height": .15, "mouth/mouth-upperlip-volume": -.3,

@@ -436,7 +436,7 @@ def build(pid):
             z0 = J["head"][2] + .03; lo = X[:, 2] < z0
             X[lo, 2] = z0 - (z0 - X[lo, 2]) * p["hair"]["length"]
             c = J["head"][:2] + np.array([0, .012]); v = X[lo, :2] - c; r = np.linalg.norm(v, axis=1)
-            t = np.clip((z0 - X[lo, 2]) / .13, 0, 1); rmax = .112 - .034 * t * (p["hair"].get("hug", 0) > 0) + .03 * (p["hair"].get("hug", 0) == 0)
+            t = np.clip((z0 - X[lo, 2]) / .13, 0, 1); rmax = .116 - .022 * t * (p["hair"].get("hug", 0) > 0) + .03 * (p["hair"].get("hug", 0) == 0)
             X[lo, :2] = c + v * np.minimum(1, rmax / np.maximum(r, 1e-6))[:, None]
         fs, fu = mh.faces_of(d)
         r, w = d["refs"].reshape(-1, 3), np.abs(d["weights"].reshape(-1, 3)); w = w / np.maximum(w.sum(1, keepdims=True), 1e-6)

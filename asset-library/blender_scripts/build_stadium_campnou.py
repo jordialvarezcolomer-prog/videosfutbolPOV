@@ -20,7 +20,7 @@ def pitch_textures():
     """pitch_color: 4096x2688 cubriendo 113x74.2 m. grass_detail/normal: mosaico de 2 m."""
     w, h = 4096, 2688; mx, my = 113, 113 * h / w; k = w / mx
     x = (np.arange(w) + .5) / k - mx / 2; y = (np.arange(h) + .5) / k - my / 2
-    a = np.empty((h, w, 3), np.float32); a[:] = (52, 92, 34)
+    a = np.empty((h, w, 3), np.float32); a[:] = (62, 88, 40)
     band = np.where(np.floor((x + 52.5) / 5.25).astype(int) % 2 == 0, 1.12, .90)
     band[(x < -52.5) | (x > 52.5)] = 1
     a *= band[None, :, None]
@@ -71,10 +71,10 @@ def crowd_texture():
     skins = [(196, 150, 122), (176, 128, 100), (150, 104, 78), (92, 60, 44)]
     for r in range(8):
         for c in range(32):
-            x, y = c * cw, r * ch; d.rectangle([x + 4, y + 66, x + 59, y + 127], fill=(28, 40, 92) if (c // 6) % 2 else (96, 24, 42))
+            x, y = c * cw, r * ch; d.rectangle([x + 4, y + 66, x + 59, y + 127], fill=(34, 48, 108) if (c // 6) % 2 else (104, 28, 48))
             if rng.random() < .93:
                 j = rng.integers(-5, 6); u = rng.integers(-10, 8); s = shirts[rng.integers(len(shirts))]; k = skins[rng.choice(4, p=[.45, .3, .15, .1])]
-                b = rng.uniform(.6, 1.1); s = tuple(int(v * b) for v in s); k = tuple(int(v * b) for v in k); hx = x + 32 + j; hy = y + 34 + u
+                b = rng.uniform(.8, 1.35); s = tuple(min(255, int(v * b * 1.25 + 16)) for v in s); k = tuple(min(255, int(v * b)) for v in k); hx = x + 32 + j; hy = y + 34 + u
                 d.rounded_rectangle([hx - 21, hy + 19, hx + 21, y + 128], 12, fill=s)
                 if s[0] < 40 and s[2] > 60 * b:
                     d.rectangle([hx - 7, hy + 20, hx + 7, y + 128], fill=tuple(int(v * b) for v in (126, 18, 44)))
@@ -113,18 +113,18 @@ def obj(name, V, F, UV, mat):
 
 
 def bowl():
-    crowd = bc.material("crowd", crowd_texture(), rough=1, spec=0); conc = bc.material("concrete", color=(.10, .10, .115), rough=.95, spec=.1)
+    crowd = bc.material("crowd", crowd_texture(), rough=1, spec=0); conc = bc.material("concrete", color=(.018, .022, .045), rough=.95, spec=.1)
     # (filas, altura inicial, retranqueo inicial, contrahuella, huella)
-    tiers = [(24, 1.4, 0, .34, .82), (22, 12.5, 15.5, .46, .80), (26, 27.0, 28.0, .60, .78)]
+    tiers = [(22, 1.4, 0, .42, .84), (21, 12.8, 15.5, .52, .80), (24, 26.6, 28.0, .66, .78)]
     V, F, UV, CV, CF, CU = [], [], [], [], [], []
     for ti, (rows, h0, r0, rise, run) in enumerate(tiers):
         for r in range(rows):
             off = r0 + r * run; q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off); z = h0 + r * rise; n = len(q); b = len(V); us = round(s[-1] / (.55 * 32)) / s[-1]; sh = rng.random()
             back = ring(L / 2 + 10.5 + off + .30, W / 2 + 9 + off + .30)[0]
             for i in range(n):                                   # panel de público inclinado hacia el campo
-                V += [(q[i, 0], q[i, 1], z), (back[i, 0], back[i, 1], z + 1.12)]; v = (r % 8) / 8; UV += [(s[i] * us + sh, 1 - v - .125), (s[i] * us + sh, 1 - v)]
+                V += [(q[i, 0], q[i, 1], z), (back[i, 0], back[i, 1], z + .92)]; v = (r % 8) / 8; UV += [(s[i] * us + sh, 1 - v - .125), (s[i] * us + sh, 1 - v)]
             F += [(b + 2 * i + 2, b + 2 * i, b + 2 * i + 1, b + 2 * i + 3) for i in range(n - 1)]
-        for off, z0, z1 in ((r0 - .4, h0 - (1.4 if ti == 0 else 3.6), h0 + .75), (r0 + rows * run + .3, h0 + rows * rise - .5, h0 + rows * rise + 3.0)):
+        for off, z0, z1 in ((r0 - .4, h0 - (1.4 if ti == 0 else 2.6), h0 + .35), (r0 + rows * run + .3, h0 + rows * rise - .5, h0 + rows * rise + 1.6)):
             q, s = ring(L / 2 + 10.5 + off, W / 2 + 9 + off); b = len(CV); n = len(q)
             for i in range(n): CV += [(q[i, 0], q[i, 1], z0), (q[i, 0], q[i, 1], z1)]; CU += [(0, 0)] * 2
             CF += [(b + 2 * i + 2, b + 2 * i, b + 2 * i + 1, b + 2 * i + 3) for i in range(n - 1)]
@@ -148,7 +148,7 @@ def boards():
     def strip(a, b, u0):
         a, b = np.array(a, float), np.array(b, float); le = np.linalg.norm(b - a); n = round(le / 32) or 1; k = len(V)
         for i in range(n):
-            p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; k = len(V); V.extend([(*p, 0), (*q, 0), (*q, 1.0), (*p, 1.0)]); UV.extend([(0, 0), (1, 0), (1, 1), (0, 1)]); F.append((k, k + 1, k + 2, k + 3))
+            p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; k = len(V); V.extend([(*p, 0), (*q, 0), (*q, 1.0), (*p, 1.0)]); UV.extend([(1, 0), (0, 0), (0, 1), (1, 1)]); F.append((k, k + 1, k + 2, k + 3))
     strip((-54, -39.5), (54, -39.5), 0)
     strip((57.5, -36), (57.5, 36), 0); strip((-57.5, 36), (-57.5, -36), 0)
     # la banda lejana se lee desde el campo
