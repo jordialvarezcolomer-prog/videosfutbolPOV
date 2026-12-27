@@ -45,8 +45,8 @@
   "extra": "Identidad sin confirmar",
   "generated": {
     "glb": "reference_24.glb",
-    "triangles": 59386,
-    "bytes": 3646284,
+    "triangles": 59370,
+    "bytes": 3647744,
     "joints": 35,
     "rest_joints_m": {
       "root": [

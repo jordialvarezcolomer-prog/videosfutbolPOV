@@ -56,8 +56,8 @@
   "captain": true,
   "generated": {
     "glb": "puyol_2007.glb",
-    "triangles": 59214,
-    "bytes": 3094132,
+    "triangles": 59176,
+    "bytes": 3094740,
     "joints": 41,
     "rest_joints_m": {
       "root": [

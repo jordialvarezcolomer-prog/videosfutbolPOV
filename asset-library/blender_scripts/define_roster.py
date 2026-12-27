@@ -14,16 +14,17 @@ def P(id, name, no, kit, h, mus, wei, face, skin, tint, eyes, brow, hair, shirt=
              skin=dict(texture=skin, tint=tint), eyes=eyes, brows=f"eyebrow{brow:03}", hair=hair,
              boots=dict(main=boots[0], accent=boots[1]), **kw)
     f = C / id / "profile.json"; f.parent.mkdir(parents=True, exist_ok=True)
+    if f.exists(): d.update({k: v for k, v in json.loads(f.read_text()).items() if k not in d})      # conserva lo medido al construir
     f.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
 H = lambda style, col, **k: dict(style=style, color=col, **k)
 B, G, GF, GG, RF = "barca_home_0607", "barca_gk_0607", "getafe_away_0607", "getafe_gk_0607", "referee_0607"
 
-P("messi_2007", "Lionel Messi", 19, B, 169, .50, .40,
+P("messi_2007", "Lionel Messi", 19, B, 169, .40, .33,
   {"head/head-oval": .35, "head/head-age": -.25, "head/head-scale-horiz": -.15, "nose/nose-scale-horiz": .35, "nose/nose-volume": .3,
    "nose/nose-point-width": .35, "nose/nose-hump": .2, "nose/nose-scale-vert": .15, "mouth/mouth-scale-horiz": .1, "mouth/mouth-upperlip-volume": -.35,
    "mouth/mouth-lowerlip-volume": -.1, "chin/chin-width": -.25, "chin/chin-prominent": .15, "cheek/cheek-bones": .15, "cheek/cheek-volume": -.15,
    "eyes/eye-scale": -.12, "eyes/eye-trans": -.1, "forehead/forehead-scale-vert": -.1, "ears/ear-wing": .25},
-  CAU, [1.0, .93, .88], "brown", 6, H("long01", [44, 29, 20], long=True, length=.47, hug=.42, brow_color=[52, 36, 26]),
+  CAU, [1.0, .93, .88], "brown", 6, H("long01", [44, 29, 20], long=True, length=.50, hug=.42, brow_color=[52, 36, 26]),
   "Messi", (WH, [38, 78, 170]), lod="hero", age=19, foot="left", armspan_note="zancada corta, centro de gravedad bajo")
 P("xavi_2007", "Xavi Hernández", 6, B, 170, .52, .42,
   {"head/head-oval": .3, "nose/nose-scale-vert": .3, "nose/nose-hump": .35, "nose/nose-scale-depth": .2, "chin/chin-height": .15, "mouth/mouth-upperlip-volume": -.3,

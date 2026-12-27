@@ -48,8 +48,8 @@
   },
   "generated": {
     "glb": "zambrotta_2007.glb",
-    "triangles": 59696,
-    "bytes": 3877428,
+    "triangles": 59678,
+    "bytes": 3878880,
     "joints": 35,
     "rest_joints_m": {
       "root": [

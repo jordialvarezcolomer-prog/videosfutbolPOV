@@ -46,8 +46,8 @@
   },
   "generated": {
     "glb": "paredes.glb",
-    "triangles": 59826,
-    "bytes": 3928348,
+    "triangles": 59792,
+    "bytes": 3929080,
     "joints": 35,
     "rest_joints_m": {
       "root": [

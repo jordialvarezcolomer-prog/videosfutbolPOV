@@ -46,8 +46,8 @@
   },
   "generated": {
     "glb": "assistant_2.glb",
-    "triangles": 59834,
-    "bytes": 3825888,
+    "triangles": 59792,
+    "bytes": 3826260,
     "joints": 35,
     "rest_joints_m": {
       "root": [

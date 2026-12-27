@@ -1,7 +1,7 @@
 {
   "fps": 60,
   "reference_rig": "messi_2007",
-  "reference_root_height_m": 0.9017,
+  "reference_root_height_m": 0.9029,
   "clips": {
     "idle": {
       "duration": 2.8,
@@ -172,7 +172,7 @@
     "dribble": {
       "duration": 0.46,
       "loop": true,
-      "speed_mps": 4.817,
+      "speed_mps": 4.816,
       "foot_strike_phase": {
         "left": 0,
         "right": 0.5

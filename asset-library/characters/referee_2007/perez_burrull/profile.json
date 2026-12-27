@@ -46,8 +46,8 @@
   },
   "generated": {
     "glb": "perez_burrull.glb",
-    "triangles": 57016,
-    "bytes": 3585636,
+    "triangles": 56990,
+    "bytes": 3586728,
     "joints": 35,
     "rest_joints_m": {
       "root": [

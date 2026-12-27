@@ -6,8 +6,8 @@
   "kit": "barca_home_0607",
   "height_cm": 169,
   "body": {
-    "muscle": 0.5,
-    "weight": 0.4
+    "muscle": 0.4,
+    "weight": 0.33
   },
   "face": {
     "head/head-oval": 0.665,
@@ -48,7 +48,7 @@
       20
     ],
     "long": true,
-    "length": 0.47,
+    "length": 0.5,
     "hug": 0.42,
     "brow_color": [
       52,
@@ -74,14 +74,14 @@
   "armspan_note": "zancada corta, centro de gravedad bajo",
   "generated": {
     "glb": "messi_2007.glb",
-    "triangles": 60246,
-    "bytes": 5191984,
+    "triangles": 60232,
+    "bytes": 5193360,
     "joints": 41,
     "rest_joints_m": {
       "root": [
         0.0,
-        0.9017,
-        -0.0619
+        0.9029,
+        -0.0626
       ],
       "spine04": [
         0.0,

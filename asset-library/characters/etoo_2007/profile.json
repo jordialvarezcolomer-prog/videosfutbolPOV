@@ -50,8 +50,8 @@
   },
   "generated": {
     "glb": "etoo_2007.glb",
-    "triangles": 58290,
-    "bytes": 4537060,
+    "triangles": 58264,
+    "bytes": 4538148,
     "joints": 35,
     "rest_joints_m": {
       "root": [

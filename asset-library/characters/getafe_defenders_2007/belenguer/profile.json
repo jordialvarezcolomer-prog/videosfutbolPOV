@@ -51,8 +51,8 @@
   },
   "generated": {
     "glb": "belenguer.glb",
-    "triangles": 59632,
-    "bytes": 4060220,
+    "triangles": 59610,
+    "bytes": 4061492,
     "joints": 35,
     "rest_joints_m": {
       "root": [

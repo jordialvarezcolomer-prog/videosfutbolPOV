@@ -8,6 +8,7 @@
     "render": "remotion render MessiGetafe out/messi-getafe.mp4",
     "library:roster": "python3 asset-library/blender_scripts/define_roster.py",
     "library:build": "bash asset-library/build_all.sh",
+    "motion": "tsx scripts/export-tracks.mts && python3 asset-library/blender_scripts/motion_match.py",
     "check:contacts": "tsx scripts/check-contacts.mts --strict"
   },
   "dependencies": {

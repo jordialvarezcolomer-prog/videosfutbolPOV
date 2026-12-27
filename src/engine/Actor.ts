@@ -98,9 +98,12 @@ export class Actor {
   private hair(t: number, v: number, ph: number) {
     if (!this.bones.has("hair_B1")) return;
     const bounce = Math.min(1, v / 6), w = ph * 4 * Math.PI, turn = sample(this.track, t).yaw - sample(this.track, t - .12).yaw, drag = Math.min(.12, v * .015);
+    // la melena cuelga: compensa la inclinación de la cabeza para que caiga hacia el suelo y no quede tiesa
+    const hq = this.bones.get("head")!.getWorldQuaternion(new THREE.Quaternion()), down = new THREE.Vector3(0, -1, 0).applyQuaternion(hq.invert());
+    const hang = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), down), none = new THREE.Quaternion();
     for (const [b, x, z, p] of [["hair_B", 1, 0, 0], ["hair_L", .5, .35, .4], ["hair_R", .5, -.35, -.4]] as const) for (const [n, k] of [["1", .6], ["2", 1]] as const) {
       const lag = n === "2" ? 1.1 : .5;
-      this.bones.get(b + n)!.quaternion.setFromEuler(E.set((drag + Math.sin(w - lag + p) * .10 * bounce) * k * x, 0, (Math.sin(w / 2 - lag) * .14 * bounce - turn * .8 + z * drag * .5) * k));
+      this.bones.get(b + n)!.quaternion.setFromEuler(E.set((drag + Math.sin(w - lag + p) * .10 * bounce) * k * x, 0, (Math.sin(w / 2 - lag) * .14 * bounce - turn * .8 + z * drag * .5) * k)).premultiply(none.clone().slerp(hang, (n === "1" ? .3 : .12) * (b === "hair_B" ? 1 : .45)));
     }
   }
   private face(t: number, v: number) {

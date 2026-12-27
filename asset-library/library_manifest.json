@@ -13,7 +13,7 @@
       "height_cm": 174,
       "glb": "characters/deco_2007/deco_2007.glb",
       "profile": "characters/deco_2007/profile.json",
-      "triangles": 59772,
+      "triangles": 59740,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -38,7 +38,7 @@
       "height_cm": 180,
       "glb": "characters/etoo_2007/etoo_2007.glb",
       "profile": "characters/etoo_2007/profile.json",
-      "triangles": 58290,
+      "triangles": 58264,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -63,7 +63,7 @@
       "height_cm": 182,
       "glb": "characters/getafe_defenders_2007/alexis/alexis.glb",
       "profile": "characters/getafe_defenders_2007/alexis/profile.json",
-      "triangles": 59416,
+      "triangles": 59400,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -88,7 +88,7 @@
       "height_cm": 183,
       "glb": "characters/getafe_defenders_2007/belenguer/belenguer.glb",
       "profile": "characters/getafe_defenders_2007/belenguer/profile.json",
-      "triangles": 59632,
+      "triangles": 59610,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -113,7 +113,7 @@
       "height_cm": 175,
       "glb": "characters/getafe_defenders_2007/cortes/cortes.glb",
       "profile": "characters/getafe_defenders_2007/cortes/profile.json",
-      "triangles": 57146,
+      "triangles": 57112,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -138,7 +138,7 @@
       "height_cm": 185,
       "glb": "characters/getafe_defenders_2007/luis_garcia_gk/luis_garcia_gk.glb",
       "profile": "characters/getafe_defenders_2007/luis_garcia_gk/profile.json",
-      "triangles": 60012,
+      "triangles": 59992,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -163,7 +163,7 @@
       "height_cm": 180,
       "glb": "characters/getafe_defenders_2007/nacho/nacho.glb",
       "profile": "characters/getafe_defenders_2007/nacho/profile.json",
-      "triangles": 59396,
+      "triangles": 59340,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -188,7 +188,7 @@
       "height_cm": 173,
       "glb": "characters/getafe_defenders_2007/paredes/paredes.glb",
       "profile": "characters/getafe_defenders_2007/paredes/profile.json",
-      "triangles": 59826,
+      "triangles": 59792,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -213,7 +213,7 @@
       "height_cm": 178,
       "glb": "characters/getafe_defenders_2007/reference_24/reference_24.glb",
       "profile": "characters/getafe_defenders_2007/reference_24/profile.json",
-      "triangles": 59386,
+      "triangles": 59370,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -238,7 +238,7 @@
       "height_cm": 185,
       "glb": "characters/gudjohnsen_2007/gudjohnsen_2007.glb",
       "profile": "characters/gudjohnsen_2007/profile.json",
-      "triangles": 59256,
+      "triangles": 59236,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -263,7 +263,7 @@
       "height_cm": 171,
       "glb": "characters/iniesta_2007/iniesta_2007.glb",
       "profile": "characters/iniesta_2007/profile.json",
-      "triangles": 57188,
+      "triangles": 57178,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -288,7 +288,7 @@
       "height_cm": 183,
       "glb": "characters/jorquera_2007/jorquera_2007.glb",
       "profile": "characters/jorquera_2007/profile.json",
-      "triangles": 59862,
+      "triangles": 59840,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -313,7 +313,7 @@
       "height_cm": 169,
       "glb": "characters/messi_2007/messi_2007.glb",
       "profile": "characters/messi_2007/profile.json",
-      "triangles": 60246,
+      "triangles": 60232,
       "joints": 41,
       "morph_targets": [
         "blink",
@@ -345,7 +345,7 @@
       "height_cm": 178,
       "glb": "characters/puyol_2007/puyol_2007.glb",
       "profile": "characters/puyol_2007/profile.json",
-      "triangles": 59214,
+      "triangles": 59176,
       "joints": 41,
       "morph_targets": [
         "blink",
@@ -377,7 +377,7 @@
       "height_cm": 177,
       "glb": "characters/referee_2007/assistant_1/assistant_1.glb",
       "profile": "characters/referee_2007/assistant_1/profile.json",
-      "triangles": 59568,
+      "triangles": 59524,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -402,7 +402,7 @@
       "height_cm": 175,
       "glb": "characters/referee_2007/assistant_2/assistant_2.glb",
       "profile": "characters/referee_2007/assistant_2/profile.json",
-      "triangles": 59834,
+      "triangles": 59792,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -427,7 +427,7 @@
       "height_cm": 180,
       "glb": "characters/referee_2007/perez_burrull/perez_burrull.glb",
       "profile": "characters/referee_2007/perez_burrull/profile.json",
-      "triangles": 57016,
+      "triangles": 56990,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -452,7 +452,7 @@
       "height_cm": 170,
       "glb": "characters/xavi_2007/xavi_2007.glb",
       "profile": "characters/xavi_2007/profile.json",
-      "triangles": 57324,
+      "triangles": 57314,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -477,7 +477,7 @@
       "height_cm": 181,
       "glb": "characters/zambrotta_2007/zambrotta_2007.glb",
       "profile": "characters/zambrotta_2007/profile.json",
-      "triangles": 59696,
+      "triangles": 59678,
       "joints": 35,
       "morph_targets": [
         "blink",
@@ -668,7 +668,7 @@
       "dribble": {
         "duration": 0.46,
         "loop": true,
-        "speed_mps": 4.817,
+        "speed_mps": 4.816,
         "foot_strike_phase": {
           "left": 0,
           "right": 0.5
@@ -721,6 +721,10 @@
     {
       "id": "boot_f50_tunit_2007_left",
       "glb": "props/boot_f50_tunit_2007_left.glb"
+    },
+    {
+      "id": "crowd_people",
+      "glb": "props/crowd_people.glb"
     },
     {
       "id": "water_bottle",

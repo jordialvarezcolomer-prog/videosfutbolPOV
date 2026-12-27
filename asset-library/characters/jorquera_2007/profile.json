@@ -51,8 +51,8 @@
   ],
   "generated": {
     "glb": "jorquera_2007.glb",
-    "triangles": 59862,
-    "bytes": 4076496,
+    "triangles": 59840,
+    "bytes": 4077816,
     "joints": 35,
     "rest_joints_m": {
       "root": [

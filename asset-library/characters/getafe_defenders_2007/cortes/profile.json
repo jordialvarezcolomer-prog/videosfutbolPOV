@@ -46,8 +46,8 @@
   },
   "generated": {
     "glb": "cortes.glb",
-    "triangles": 57146,
-    "bytes": 3673832,
+    "triangles": 57112,
+    "bytes": 3674564,
     "joints": 35,
     "rest_joints_m": {
       "root": [

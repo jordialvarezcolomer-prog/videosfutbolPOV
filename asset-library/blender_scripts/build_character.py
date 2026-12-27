@@ -286,12 +286,14 @@ def build_socks(B, mat, arm):
     zk, za = J["lowerleg01.L"][2], J["foot.L"][2]
     front = np.clip(-B.N[:, 1], 0, 1)
     mid = np.exp(-((B.V[:, 2] - (za + (zk - za) * .55)) / .09) ** 2)
-    X = B.shell(mask, .005 + .006 * front * mid, .003, 2)      # espinillera
+    X = B.shell(mask, .008 + .006 * front * mid, .003, 2)      # espinillera
     fs = [i for i, fa in enumerate(B.faces) if mask[list(fa)].all()]
     ob = make_mesh("socks", X, [B.faces[i] for i in fs], B.uv, [B.fuv[i] for i in fs], B.W, mat, arm)
     ztop, zb = zk - .045, za - .02
     cut(ob, [((0, 0, ztop), (0, 0, 1), None), ((0, 0, zb), (0, 0, -1), None)], 0)
-    cloth_uv(ob, lambda co, c: ((math.atan2(co.y, co.x - math.copysign(.1, c.x)) / (2 * math.pi)) % 1, (co.z - zb) / (ztop - zb)))
+    ang = lambda q, c: math.atan2(q.y, q.x - math.copysign(.1, c.x)) / (2 * math.pi)
+    # respecto al centro de la cara: ninguna cara cruza el salto 1→0 (dejaba una costura borrosa)
+    cloth_uv(ob, lambda co, c: (ang(co, c) + round(ang(c, c) - ang(co, c)), (co.z - zb) / (ztop - zb)))
     return ob
 
 
@@ -416,7 +418,7 @@ def build(pid):
         A, L = J[f"upperarm01.{s}"], J[f"lowerarm01.{s}"] - J[f"upperarm01.{s}"]
         keep |= (B.reg == R["upperarm"]) & (V[:, 0] * sg > 0) & (((V - A) @ L) / (L @ L) > .45)
         K, Hh = J[f"lowerleg01.{s}"][2], J[f"upperleg01.{s}"][2]
-        keep |= np.isin(B.reg, [R["thigh"], R["shin"]]) & (V[:, 0] * sg > 0) & (mz > K - .075) & (mz < K + (Hh - K) * .5)
+        keep |= np.isin(B.reg, [R["thigh"], R["shin"]]) & (V[:, 0] * sg > 0) & (mz > K - .058) & (mz < K + (Hh - K) * .5)
     hand = B.reg == R["hand"]; gk = p.get("gloves")
     f_b = [i for i, f in enumerate(B.faces) if (keep | hand)[list(f)].all() and not (gk and hand[list(f)].all())]
     make_mesh("limbs", V, [B.faces[i] for i in f_b], B.uv, [B.fuv[i] for i in f_b], W0, skin, arm)
