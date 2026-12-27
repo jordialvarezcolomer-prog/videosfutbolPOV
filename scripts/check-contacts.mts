@@ -16,7 +16,8 @@ const PARENT = (b: string): string | null => { const s = b.slice(-2); const m: R
 function skeleton(model: string) {
   const j = JSON.parse(readFileSync(`${L}characters/${model}/profile.json`, "utf8")).generated.rest_joints_m as Record<string, number[]>; const B: Record<string, THREE.Bone> = {}, g = new THREE.Group();
   for (const k of Object.keys(j)) if (!k.startsWith("hair")) { B[k] = new THREE.Bone(); B[k].name = k; }
-  for (const k of Object.keys(B)) { const p = PARENT(k); const a = j[k], o = p ? j[p] : [0, 0, 0]; B[k].position.set(a[0] - o[0], a[1] - o[1], a[2] - o[2]); (p ? B[p] : g).add(B[k]); }
+  for (const k of Object.keys(B)) { const p = PARENT(k); const a = j[k], o = p ? j[p] : [0, 0, 0]; const d = [a[0] - o[0], a[1] - o[1], a[2] - o[2]]; if (p) B[k].position.set(d[0], -d[2], d[1]); else B[k].position.set(d[0], d[1], d[2]);   // hijos en ejes de Blender, como en el GLB
+    (p ? B[p] : g).add(B[k]); }
   return g;
 }
 const SEG: [string, string, number][] = [];
@@ -25,7 +26,7 @@ SEG.push(["root", "spine01", .14], ["neck01", "head", .1]);
 function segDist(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) { let m = 9; for (let i = 0; i <= 6; i++) { const p = a.clone().lerp(b, i / 6), e = d.clone().sub(c), t = Math.max(0, Math.min(1, p.clone().sub(c).dot(e) / e.lengthSq())); m = Math.min(m, p.distanceTo(c.clone().addScaledVector(e, t))); } return m; }
 
 const gltf = await new Promise<{ animations: THREE.AnimationClip[]; scene: THREE.Group }>((ok, no) => new GLTFLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, "", ok as never, no));
-const clips = buildClips(gltf); const A = Object.fromEntries(Object.keys(ACTORS).map((k) => [k, new Actor(k, { scene: skeleton(ACTORS[k].model), animations: [] }, clips, TRACKS[k])]));
+const mb = readFileSync(L + "animations/messi_getafe_motion.bin"), mo = new Int16Array(mb.buffer.slice(mb.byteOffset, mb.byteOffset + mb.byteLength)); const clips = buildClips(gltf); const A = Object.fromEntries(Object.keys(ACTORS).map((k) => [k, new Actor(k, { scene: skeleton(ACTORS[k].model), animations: [] }, clips, TRACKS[k], mo)]));
 const ids = Object.keys(A), worst: Record<string, { d: number; t: number; seg: string; bad: number }> = {}; const dt = 1 / 30;
 const hit: Record<string, { d: number; t: number }> = {};
 let sink = { y: 1, k: "", t: 0 };

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import * as THREE from "three";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { staticFile } from "remotion";
 import { ACTORS, NET_T, BALL_OUT } from "../data/goal";
@@ -11,6 +11,8 @@ import { placeCamera } from "./cameras";
 import { useCrowd } from "./Crowd";
 
 const url = (m: string) => staticFile(`characters/${m}/${m.split("/").pop()}.glb`);
+/** useLoader comparte una instancia por clase: clase propia para no cambiar el tipo de respuesta de las demás cargas. */
+class BinLoader extends THREE.FileLoader { constructor(m?: THREE.LoadingManager) { super(m); this.setResponseType("arraybuffer"); } }
 const IDS = Object.keys(ACTORS);
 const STADIUM = staticFile("stadiums/camp_nou_2007.glb"), ANIM = staticFile("animations/football_core.glb"), BALL = staticFile("props/ball_t90_aerow2_0607.glb"), FLAG = staticFile("props/assistant_flag.glb");
 
@@ -37,7 +39,7 @@ function useStadium() {
       const m = o as THREE.Mesh; if (!m.isMesh) return; const mat = m.material as THREE.MeshStandardMaterial;
       m.receiveShadow = /pitch|surround/.test(mat.name); m.castShadow = /goal_post/.test(mat.name);
       if (mat.map) mat.map.anisotropy = 16;
-      if (mat.name === "crowd") { mat.map!.wrapS = mat.map!.wrapT = THREE.RepeatWrapping; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .62; mat.side = THREE.DoubleSide; mat.color.set("#8a8a90"); }
+      if (mat.name === "crowd") { mat.map!.wrapS = mat.map!.wrapT = THREE.RepeatWrapping; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .85; mat.side = THREE.DoubleSide; mat.color.set("#8a8a90"); }
       if (mat.name === "signs_emissive") { mat.side = THREE.DoubleSide; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .8; mat.map!.wrapS = THREE.RepeatWrapping; }
       if (mat.name === "boards") { mat.side = THREE.DoubleSide; mat.emissiveMap = mat.map; mat.emissive.set("#ffffff"); mat.emissiveIntensity = .22; }
       if (/net|corner|bench|roof|concrete|seats|stand_steps|rail/.test(mat.name)) { mat.side = THREE.DoubleSide; if (/roof/.test(mat.name)) m.material = new THREE.MeshBasicMaterial({ color: "#161a26", side: THREE.DoubleSide }); }
@@ -51,7 +53,13 @@ function useStadium() {
             .replace("#include <map_fragment>", `#include <map_fragment>
               float gd=distance(cameraPosition,vW);float gk=1.-smoothstep(8.,45.,gd);
               vec3 d1=texture2D(uDet,vW.xz*.95).rgb,d2=texture2D(uDet,vec2(vW.z,-vW.x)*.37).rgb;
-              float ln=smoothstep(.25,.5,diffuseColor.b);diffuseColor.rgb*=mix(vec3(.82),mix((d1*.8+d2*.7)*1.12,vec3(.62)+d1*.3,ln),gk);`)
+              float ln=smoothstep(.25,.5,diffuseColor.b);// a media y larga distancia: matas, calvas y pisadas en vez de un verde liso
+              vec3 f1=texture2D(uDet,vW.xz*.21).rgb,f2=texture2D(uDet,vec2(vW.z,vW.x)*.063+.37).rgb;float fk=1.-smoothstep(90.,170.,gd);
+              vec3 far=vec3(.82)*mix(vec3(1.),.52+f1*.62+(f2-.42)*.42,fk);
+              vec2 cell=floor(vW.xz*1.7),fr2=fract(vW.xz*1.7)-.5;float rn=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5),rm=fract(rn*57.3);
+              float dv=step(.93,rn)*smoothstep(.16,.05,length((fr2-vec2(rm-.5,rn*8.-7.7)*.3)*vec2(1.,1.7)));
+              diffuseColor.rgb*=mix(far,mix((d1*.8+d2*.7)*1.12,vec3(.62)+d1*.3,ln),gk);
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.052,.024),dv*.55*(1.-ln)*fk);`)
             .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
               vec3 gn=texture2D(uNor,vW.xz*.95).xyz*2.-1.;normal=normalize(normal+(viewMatrix*vec4(gn.x,0.,-gn.y,0.)).xyz*.75*gk);`);
         };
@@ -72,7 +80,7 @@ function useGlow() {
   }, []);
 }
 
-const BLADES = 44000, FIELD = 2.6;
+const BLADES = 64000, FIELD = 2.6;
 /** Césped 3D alrededor de la zona de acción. Cada brizna sale de un hash de su celda: no "nada" al mover la cámara. */
 function useBlades() {
   return useMemo(() => {
@@ -96,15 +104,16 @@ function fillBlades(mesh: THREE.InstancedMesh, cx: number, cz: number) {
     const gx = ox + a - (n >> 1), gz = oz + b - (n >> 1), x = (gx + hash(gx, gz, 1)) * step, z = (gz + hash(gx, gz, 2)) * step, r = Math.hypot(x - cx, z - cz) / FIELD;
     const h = (.016 + .017 * hash(gx, gz, 3)) * (1 - Math.min(1, r) ** 4); EE.set((hash(gx, gz, 4) - .5) * .7, hash(gx, gz, 5) * 6.283, 0);
     mesh.setMatrixAt(i, M.compose(P.set(x, 0, z), QQ.setFromEuler(EE), SS.set(1.5, Math.max(h, 1e-4), h)));
-    const band = Math.floor((x + 52.5) / 5.25) % 2 === 0 ? 1.12 : .9, k = band * (.75 + .5 * hash(gx, gz, 6)); mesh.setColorAt(i++, COL.setRGB(.060 * k, .112 * k, .022 * k));
+    const band = Math.floor((x + 52.5) / 5.25) % 2 === 0 ? 1.12 : .9, k = band * (.75 + .5 * hash(gx, gz, 6)); mesh.setColorAt(i++, COL.setRGB(.082 * k, .150 * k, .030 * k));
   }
   mesh.count = i; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true;
 }
 
 export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: number }> = ({ shot, u, t, seconds }) => {
   const anim = useGLTF(ANIM), models = useGLTF(IDS.map((i) => url(ACTORS[i].model))), ballG = useGLTF(BALL), flagG = useGLTF(FLAG);
+  const motionBuf = useLoader(BinLoader, staticFile("animations/messi_getafe_motion.bin")) as unknown as ArrayBuffer;
   const { scene, camera } = useThree(); const env = useStadiumEnvironment(); const { st, net } = useStadium(); const blades = useBlades(); const crowd = useCrowd(); const glow = useGlow();
-  const actors = useMemo(() => { const c = buildClips(anim); return Object.fromEntries(IDS.map((id, i) => [id, new Actor(id, models[i], c, TRACKS[id])])); }, [anim, models]);
+  const actors = useMemo(() => { const c = buildClips(anim), mo = new Int16Array(motionBuf); return Object.fromEntries(IDS.map((id, i) => [id, new Actor(id, models[i], c, TRACKS[id], mo)])); }, [anim, models, motionBuf]);
   const ball = useMemo(() => { const b = ballG.scene.clone(true); b.traverse((o) => { o.castShadow = true; }); return b; }, [ballG]);
   const lights = useMemo(() => {
     const g = new THREE.Group(); const L: THREE.DirectionalLight[] = [];
@@ -117,11 +126,11 @@ export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: n
   useMemo(() => { const h = actors.linier?.bones.get("wrist_R"); if (h && !h.getObjectByName("flagprop")) { const f = flagG.scene.clone(true); f.name = "flagprop"; f.rotation.set(Math.PI, 0, 0); f.position.set(-.06, -.05, .03); h.add(f); } }, [actors, flagG]);
 
   useFrame(() => {
-    crowd.update(t);
     scene.environment = env; scene.environmentIntensity = .7; scene.background = COL.set("#070b18").clone();
     const cam = camera as THREE.PerspectiveCamera; const pov = shot.cam.type === "pov";
-    actors.messi.update(t, { lookAtBall: .75 }); actors.messi.group.updateMatrixWorld(true);
+    actors.messi.update(t, { lookAtBall: .5 }); actors.messi.group.updateMatrixWorld(true);
     const { close } = placeCamera(cam, shot, u, t, seconds, actors);
+    crowd.update(t, cam);
     const fr = new THREE.Frustum().setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), sph = new THREE.Sphere();
     for (const id of IDS) {
       const a = actors[id]; if (id !== "messi") { a.update(t); } sph.center.copy(a.group.position).setY(1); sph.radius = 2.4; a.group.visible = id === "messi" || fr.intersectsSphere(sph);

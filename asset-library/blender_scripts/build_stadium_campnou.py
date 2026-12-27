@@ -21,10 +21,10 @@ def pitch_textures():
     w, h = 4096, 2688; mx, my = 113, 113 * h / w; k = w / mx
     x = (np.arange(w) + .5) / k - mx / 2; y = (np.arange(h) + .5) / k - my / 2
     a = np.empty((h, w, 3), np.float32); a[:] = (62, 88, 40)
-    band = np.where(np.floor((x + 52.5) / 5.25).astype(int) % 2 == 0, 1.12, .90)
+    band = np.where(np.floor((x + 52.5) / 5.25).astype(int) % 2 == 0, 1.13, .87)
     band[(x < -52.5) | (x > 52.5)] = 1
     a *= band[None, :, None]
-    a *= (1 + .22 * noise(h, w, 24, 16, 2) + .16 * noise(h, w, 160, 100, 4))[..., None]
+    a *= (1 + .10 * noise(h, w, 24, 16, 2) + .10 * noise(h, w, 160, 100, 4) + .10 * noise(h, w, 900, 600, 6))[..., None]
     wear = np.zeros((h, w), np.float32)
     X, Y = np.meshgrid(x, y)
     for gx in (-52.5, 52.5):
@@ -74,6 +74,7 @@ def crowd_texture():
             x, y = c * cw, r * ch
             if c % 32 == 0:
                 d.rectangle([x, y, x + cw, y + ch], fill=(92, 92, 98)); d.rectangle([x, y + 58, x + cw, y + 70], fill=(150, 146, 120)); d.rectangle([x, y + 70, x + cw, y + ch], fill=(66, 66, 72)); continue
+            bs = shirts[rng.integers(len(shirts))]; d.rectangle([x, y, x + cw, y + 70], fill=tuple(int(v * .75 + 14) for v in bs)); d.ellipse([x - 14, y - 22, x + 14, y + 10], fill=(120, 88, 70))      # la fila de detrás
             d.rectangle([x + 4, y + 66, x + 59, y + 127], fill=(34, 48, 108) if (c // 6) % 2 else (104, 28, 48))
             if rng.random() < .93:
                 j = rng.integers(-5, 6); u = rng.integers(-10, 8); s = shirts[rng.integers(len(shirts))]; k = skins[rng.choice(4, p=[.45, .3, .15, .1])]
@@ -201,7 +202,7 @@ def bowl():
     obj("crowd", V, F, UV, crowd); obj("concrete", CV, CF, CU, conc); obj("steps", SV, SF, [(0, 0)] * len(SV), step)
     for k, m in ((0, seatb), (1, seatr)): obj("seats", chairs[k][0], chairs[k][1], [(0, 0)] * len(chairs[k][0]), m)
     band("rail", -.35, 2.52, 2.58, 24, 0, 0, rail)
-    band("boxes", 18.6 - 3.3, 10.3, 12.5, 26, .765, .99, signs); band("fascia_1", 15.0, 12.55, 13.3, 12, .627, .749, signs); band("fascia_2", 27.4, 24.7, 26.2, 10, .627, .749, signs)
+    band("boxes", 15.02, 10.3, 12.5, 26, .765, .99, signs); band("fascia_1", 14.95, 12.55, 13.3, 12, .627, .749, signs); band("fascia_2", 27.4, 24.7, 26.2, 10, .627, .749, signs)
     (OUT / "crowd_seats.json").write_text(json.dumps(seats, separators=(",", ":"))); print("asientos 3D", len(seats))
     # videomarcadores sobre los dos fondos, mirando al campo
     for sx in (-1, 1):

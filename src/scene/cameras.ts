@@ -19,7 +19,7 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
   switch (c.type) {
     case "pov": {
       // Ojos de Messi, estabilizados: el balón y las botas abajo, el siguiente rival arriba.
-      const yaw = smoothYaw(t), sf = V(Math.sin(yaw), 0, Math.cos(yaw)), h = actors.messi.world("head", [0, .085, .105]); fov = c.fov ?? 104; const neck = actors.messi.world("neck01", [0, 0, 0]), fwd = Math.max(.17, V(neck.x - me.x, 0, neck.z - me.z).dot(sf) + .13);
+      const yaw = smoothYaw(t), sf = V(Math.sin(yaw), 0, Math.cos(yaw)), h = actors.messi.world("head", [0, .085, .105]); fov = c.fov ?? 104; const neck = actors.messi.world("neck01", [0, 0, 0]), fwd = Math.max(.22, V(neck.x - me.x, 0, neck.z - me.z).dot(sf) + .20);
       const upright = smooth(.9, 1.4, h.y); pos.copy(me).addScaledVector(sf, fwd).setY(1.66).lerp(h.clone().addScaledVector(sf, Math.max(0, fwd - V(h.x - me.x, 0, h.z - me.z).dot(sf))), .28); if (upright < 1) pos.lerp(h.clone().addScaledVector(sf, .12), 1 - upright);
       const flat = V(0, 0, 0), look = (id: string) => { if (id === "goal") return V(53.4, 0, 1.8); if (id === "ball") return ball.clone(); const k = sample(TRACKS[id], t); return V(k.x, 0, k.z); };
       const G = POV_GAZE; let k = 0; while (k < G.length - 1 && G[k + 1][0] < t) k++;
@@ -49,6 +49,12 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
       const q = tvFrame(t), open = c.open ? 1 - smooth(c.open[0], c.open[1], t) : 0; pos.set(q.x * .55 + 6, 23, -58); tgt.set(q.x, .8 + open * 7, q.z);
       const w = Math.max(7.6, q.width + 3.4), goal = smooth(10.9, 12.2, t) * 2.5, d = pos.distanceTo(tgt), v = 2 * Math.atan(((w + goal) * 16) / 9 / 2 / d) * 180 / Math.PI;
       fov = c.fov ?? THREE.MathUtils.lerp(v, 40, open); cam.near = 1; break;
+    }
+    case "track": {
+      // carro lateral o frontal: ang en grados respecto al rumbo medio (0 = delante, -90 = banda izquierda)
+      const a = smoothYaw(t, .5) + THREE.MathUtils.degToRad(c.ang ?? -90), d = c.dist ?? 6, q = V(0, 0, 0); let n = 0;
+      for (let k = -5; k <= 5; k++) { const p = sample(TRACKS.messi, t + k * .05), w = 6 - Math.abs(k); q.add(V(p.x * w, 0, p.z * w)); n += w; } q.divideScalar(n).addScaledVector(V(Math.sin(smoothYaw(t, .5)), 0, Math.cos(smoothYaw(t, .5))), c.lead ?? .4);
+      pos.copy(q).add(V(Math.sin(a) * d, c.h ?? 1.2, Math.cos(a) * d)).add(shake(s, .010)); tgt.copy(q).setY(.92); if (c.focus) { const r = sample(TRACKS[c.focus], t); tgt.lerp(V(r.x, .92, r.z), .35); } fov = c.fov ?? 40; break;
     }
     case "net": { pos.set(54.05, 1.25, .9); tgt.copy(ball).lerp(V(49.5, 1, 8), 1 - smooth(.15, .75, u)); fov = c.fov ?? 82; break; }
     case "keeper": { const k = sample(TRACKS.luis_garcia, t); pos.set(k.x + 3.6, .75, k.z - 2.2).add(shake(s, .012)); tgt.set((k.x + m.x) / 2, .75, (k.z + m.z) / 2); fov = c.fov ?? 58; break; }

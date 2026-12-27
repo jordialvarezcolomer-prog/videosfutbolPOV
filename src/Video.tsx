@@ -26,7 +26,7 @@ export const GoalVideo: React.FC<VideoProps> = ({ shots, showSubtitles, ambientA
     </AbsoluteFill>
     <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,${tv ? .22 : .4}) 100%)` }} />
     <AbsoluteFill style={{ background: "white", opacity: i && !shot.cont ? flash : 0 }} />
-    <Hud2007 home="BAR" away="GET" score={[t > NET_T + .15 ? 2 : 1, 0]} clock={clock(t)} scanlines={tv} />
+    <Hud2007 home="BAR" away="GET" score={[t > NET_T + .15 ? 2 : 1, 0]} clock={clock(t)} scanlines={tv} banner={shot.replay ? "REPETICIÓN" : undefined} />
     {showSubtitles ? <Subtitles words={captions as Word[]} /> : null}
     {ambientAudio ? <GoalAudio shots={shots} fps={fps} /> : null}
   </AbsoluteFill>);

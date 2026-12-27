@@ -1,4 +1,4 @@
-import { ACTORS, ActorDef, BALL_IN, BALL_OUT, SHOT_T, Touch, TOUCHES } from "../data/goal";
+import { ACTORS, ActorDef, BALL_IN, BALL_OUT, SHOT_T, TOUCHES } from "../data/goal";
 
 const HZ = 120, T0 = -1, T1 = 19, N = (T1 - T0) * HZ + 1;
 /** Velocidad propia (m/s) y zancada (m por ciclo) de cada clip de locomoción: ver animations/clips.json */
@@ -80,14 +80,6 @@ function bake(def: ActorDef, { x, z }: Pos): Track {
     lean[i] = clamp(((yaw[i] - yaw[i - 1]) * HZ * v[i]) / 9.81, -.45, .45);        // inclinación centrípeta en los giros
   }
   ema(lean, .08);
-  if (def.dribble) {                                   // la pierna que toca llega adelantada (fase .86) en cada toque
-    const at = (t: number) => phase[Math.round((t - T0) * HZ)]; const off = TOUCHES.map((q) => { const p = at(q.t), g = q.foot === "L" ? .86 : .36; return Math.round(p - g) + g - p; });
-    for (let i = 0; i < N; i++) {
-      const t = T0 + i / HZ; const k = TOUCHES.findIndex((q) => q.t > t);
-      phase[i] += k === 0 ? off[0] : k < 0 ? off[off.length - 1] : off[k - 1] + (off[k] - off[k - 1]) * smooth(TOUCHES[k - 1].t, TOUCHES[k].t, t);
-    }
-    for (let i = 1; i < N; i++) phase[i] = Math.max(phase[i], phase[i - 1]);     // el ciclo nunca va hacia atrás
-  }
   return { def, x, z, v, yaw, phase, lean };
 }
 
@@ -97,14 +89,7 @@ export function strideAt(v: number, dribble: boolean) {
   return GAITS[GAITS.length - 1].stride * Math.max(1, v / 8);
 }
 
-const messiKeys = ACTORS.messi.path;
-/** Punto de contacto del toque en el campo. */
-export function touchPoint(q: Touch): [number, number] {
-  const t = q.t, x = curve(messiKeys, 1, t), z = curve(messiKeys, 2, t), dx = curve(messiKeys, 1, t + .12) - curve(messiKeys, 1, t - .12), dz = curve(messiKeys, 2, t + .12) - curve(messiKeys, 2, t - .12);
-  const d = Math.hypot(dx, dz) || 1, a = q.ahead ?? .5, s = q.side ?? .13;
-  return [x + (dx / d) * a + (dz / d) * s, z + (dz / d) * a - (dx / d) * s];
-}
-const TP = TOUCHES.map(touchPoint);
+const TP = TOUCHES.map((q): [number, number] => [q.x, q.z]);
 export function ballAt(t: number): [number, number, number] {
   if (t < TOUCHES[0].t) { const x = curve(BALL_IN, 1, t), z = curve(BALL_IN, 3, t), k = smooth(.6, TOUCHES[0].t, t), e = BALL_IN[BALL_IN.length - 1]; return [x + (TP[0][0] - e[1]) * k, .11, z + (TP[0][1] - e[3]) * k]; }
   if (t >= SHOT_T) return [curve(BALL_OUT, 1, t), Math.max(.11, curve(BALL_OUT, 2, t)), curve(BALL_OUT, 3, t)];
@@ -118,6 +103,7 @@ const PATHS = Object.fromEntries(Object.entries(ACTORS).map(([k, d]) => [k, bake
 separate(PATHS);
 export const TRACKS: Record<string, Track> = Object.fromEntries(Object.entries(ACTORS).map(([k, d]) => [k, bake(d, PATHS[k])]));
 
+export { TRACKS as PLANNED, sample as sampleTrack };
 export function sample(tr: Track, t: number) {
   const f = clamp((t - T0) * HZ, 0, N - 1.001), i = Math.floor(f), u = f - i, L = (a: Float32Array) => a[i] + (a[i + 1] - a[i]) * u;
   return { x: L(tr.x), z: L(tr.z), v: L(tr.v), yaw: L(tr.yaw), phase: L(tr.phase), lean: L(tr.lean) };
