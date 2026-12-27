@@ -1,0 +1,142 @@
+{
+  "fps": 60,
+  "reference_rig": "messi_2007",
+  "reference_root_height_m": 0.9017,
+  "clips": {
+    "idle": {
+      "duration": 2.8,
+      "loop": true
+    },
+    "defend_ready": {
+      "duration": 1.4,
+      "loop": true
+    },
+    "side_shuffle": {
+      "duration": 0.6,
+      "loop": true
+    },
+    "receive_left": {
+      "duration": 0.6,
+      "loop": false,
+      "contact_time": 0.18
+    },
+    "touch_outside_left": {
+      "duration": 0.42,
+      "loop": false,
+      "contact_time": 0.18
+    },
+    "cut_left": {
+      "duration": 0.52,
+      "loop": false,
+      "contact_time": 0.16
+    },
+    "nutmeg_left": {
+      "duration": 0.48,
+      "loop": false,
+      "contact_time": 0.2
+    },
+    "shot_right_lift": {
+      "duration": 1.2,
+      "loop": false,
+      "contact_time": 0.25
+    },
+    "shot_right": {
+      "duration": 0.72,
+      "loop": false,
+      "contact_time": 0.27
+    },
+    "slide_tackle": {
+      "duration": 1.9,
+      "loop": false,
+      "contact_time": 0.38
+    },
+    "stumble": {
+      "duration": 1.4,
+      "loop": false
+    },
+    "gk_rush_dive": {
+      "duration": 2.0,
+      "loop": false,
+      "contact_time": 0.55
+    },
+    "goal_line_slide": {
+      "duration": 1.8,
+      "loop": false,
+      "contact_time": 0.45
+    },
+    "celebrate_run": {
+      "duration": 0.58,
+      "loop": true,
+      "speed_mps": 4.517,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    },
+    "celebrate_arms": {
+      "duration": 1.6,
+      "loop": false
+    },
+    "hands_on_head": {
+      "duration": 2.6,
+      "loop": false
+    },
+    "referee_whistle": {
+      "duration": 1.8,
+      "loop": false
+    },
+    "point_forward": {
+      "duration": 1.2,
+      "loop": false
+    },
+    "wave_flag": {
+      "duration": 1.5,
+      "loop": false
+    },
+    "walk": {
+      "duration": 1.04,
+      "loop": true,
+      "speed_mps": 1.035,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    },
+    "jog": {
+      "duration": 0.72,
+      "loop": true,
+      "speed_mps": 3.022,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    },
+    "run": {
+      "duration": 0.58,
+      "loop": true,
+      "speed_mps": 4.517,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    },
+    "sprint": {
+      "duration": 0.49,
+      "loop": true,
+      "speed_mps": 6.433,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    },
+    "dribble": {
+      "duration": 0.46,
+      "loop": true,
+      "speed_mps": 4.817,
+      "foot_strike_phase": {
+        "left": 0,
+        "right": 0.5
+      }
+    }
+  }
+}
