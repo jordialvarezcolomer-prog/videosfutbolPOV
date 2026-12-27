@@ -15,12 +15,17 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
   switch (c.type) {
     case "pov": {
       const h = actors.messi; h.world("head", [0, .085, .105], pos); fov = c.fov ?? 88;
-      const up = h.dir("head", [0, 1, 0]).lerp(V(0, 1, 0), .55).normalize();
       const look = c.look ?? "ahead", yaw = look === "scanL" ? Math.sin(u * Math.PI * 1.5) * .75 : look === "scanR" ? -Math.sin(u * Math.PI * 1.5) * .75 : 0;
-      const dir = f.clone().applyAxisAngle(V(0, 1, 0), yaw); const down = look === "boots" ? 1.05 : look === "ball" ? .8 : .3;
+      const dir = f.clone().applyAxisAngle(V(0, 1, 0), yaw); const down = look === "boots" ? 1.0 : look === "ball" ? .8 : .3;
       const ahead = dir.multiplyScalar(Math.cos(down)).add(V(0, -Math.sin(down), 0)); const toBall = ball.clone().sub(pos).normalize();
-      tgt.copy(pos).add(ahead.lerp(toBall, look === "boots" ? .45 : look === "ball" ? .5 : .12));
-      if (c.at) { const k = sample(TRACKS[c.at], t), d = V(k.x, .9, k.z).sub(pos).normalize(); if (d.dot(f) > .2) tgt.sub(pos).normalize().lerp(d, .5).add(pos); } cam.up.copy(up); cam.near = .05; break;
+      // el balón solo atrae la mirada en horizontal; la inclinación se limita para no pasar de la vertical
+      const flat = V(toBall.x, 0, toBall.z).normalize(), aim = flat.dot(f) > .2 ? V(ahead.x, 0, ahead.z).normalize().lerp(flat, look === "boots" ? .35 : .12).normalize() : f.clone();
+      tgt.copy(pos).addScaledVector(aim, Math.cos(down)).add(V(0, -Math.sin(down), 0));
+      if (look === "boots" || look === "ball") {                  // siempre por delante del cuello: no se ve el interior de la camiseta
+        const gap = pos.clone().sub(h.world("neck01", [0, 0, 0])).dot(f), k = Math.max(0, .30 - gap); pos.addScaledVector(f, k); tgt.addScaledVector(f, k);
+      }
+      const tilt = h.dir("head", [1, 0, 0]).y * .5; cam.up.set(0, 1, 0).addScaledVector(left, tilt); cam.near = .12;
+      if (c.at) { const k = sample(TRACKS[c.at], t), d = V(k.x, .9, k.z).sub(pos).normalize(); if (d.dot(f) > .2) tgt.sub(pos).normalize().lerp(d, .5).add(pos); } break;
     }
     case "shoulder": {
       const d = c.dist ?? 2.5; pos.copy(me).addScaledVector(f, -d).addScaledVector(left, -(c.side ?? 1) * .62).add(V(0, c.h ?? 1.78, 0)).add(shake(s, .012));
