@@ -86,7 +86,7 @@ export const useCrowd = () => {
     const update = (t: number, cam: THREE.PerspectiveCamera) => {
       uni.uT.value = t; uni.uJoy.value = Math.max(0, Math.min(1, (t - NET_T + .15) / .9)); fr.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       const k = 960 / Math.tan((cam.fov * Math.PI) / 360), pick: [number, number][] = [];
-      for (let i = 0; i < n; i++) { const s = seats[i], q = i >= seats.length ? PITCHSIDE[i - seats.length] : null; if (q) p.set(q[0], .9, q[1]); else p.set(s[0] / 100, s[1] / 100 + .8, s[2] / 100); hide.array[i] = 0; const px = (1.3 * k) / cam.position.distanceTo(p); if (px < 20) continue; if (fr.planes.every((pl) => pl.distanceToPoint(p) > -1)) pick.push([i, px]); }
+      for (let i = 0; i < n; i++) { const s = seats[i], q = i >= seats.length ? PITCHSIDE[i - seats.length] : null; if (q) p.set(q[0], .9, q[1]); else p.set(s[0] / 100, s[1] / 100 + .8, s[2] / 100); hide.array[i] = 0; if (q && cam.position.distanceTo(p) < 2.4) { hide.array[i] = 1; continue; } const px = (1.3 * k) / cam.position.distanceTo(p); if (px < 20) continue; if (fr.planes.every((pl) => pl.distanceToPoint(p) > -1)) pick.push([i, px]); }
       pick.sort((a, b) => b[1] - a[1]); const count = POSES.map(() => 0);
       for (const [i] of pick.slice(0, NEAR)) {
         hide.array[i] = 1; const f = i >= seats.length, q = f ? PITCHSIDE[i - seats.length] : null, s = seats[i], r = rnd(i, 6), at = NET_T - .1 + rnd(i, 5) * .5, joy = f ? 0 : smoothstep(at, at + .22, t);

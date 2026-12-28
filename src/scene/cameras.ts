@@ -57,8 +57,9 @@ export function placeCamera(cam: THREE.PerspectiveCamera, shot: Shot, u: number,
       for (let k = -5; k <= 5; k++) { const p = sample(TRACKS.messi, t + k * .05), w = 6 - Math.abs(k); q.add(V(p.x * w, 0, p.z * w)); n += w; } q.divideScalar(n).addScaledVector(V(Math.sin(smoothYaw(t, .5)), 0, Math.cos(smoothYaw(t, .5))), c.lead ?? .4);
       pos.copy(q).add(V(Math.sin(a) * d, c.h ?? 1.2, Math.cos(a) * d)).add(shake(s, .007)); tgt.copy(q).setY(c.aim ?? .92); if (c.focus) { const r = sample(TRACKS[c.focus], t); tgt.lerp(V(r.x, .92, r.z), .35); } fov = c.fov ?? 40; break;
     }
-    case "net": { pos.set(56.1, .74, -2.1).add(shake(s, .005)); tgt.copy(ball).lerp(V(51, 1.15, 5), .7 - .62 * smooth(.12, .5, u)); fov = c.fov ?? 56; bokeh = 6;       // detrás de la red: el balón viene hacia el objetivo y la malla se abomba hacia la cámara
-      focus = Math.max(.9, pos.distanceTo(ball)); break; }
+    case "net": {               // tras la esquina de la red, casi en la línea del disparo: el balón viene hacia el objetivo sin obligar a girar deprisa
+      pos.set(56.6, .85, -6.8).add(shake(s, .004)); tgt.set(0, 0, 0); let W = 0; for (let i = -6; i <= 6; i++) { const w = 7 - Math.abs(i), b = ballAt(t + i * .03); tgt.add(V(b[0], b[1], b[2]).multiplyScalar(w)); W += w; }
+      tgt.multiplyScalar(1 / W).lerp(V(53.4, 1.1, -1), .3); fov = c.fov ?? 40; bokeh = 6; focus = Math.max(.9, pos.distanceTo(ball)); break; }
     case "fixed": { pos.set(...c.pos).add(shake(s, .005)); tgt.set(...c.look); if (c.follow) tgt.lerp(ball, c.follow); fov = c.fov ?? 40; bokeh = 9; break; }
     case "keeper": {            // a ras de césped detrás del portero, con teleobjetivo corto
       const k = sample(TRACKS.luis_garcia, t), d = V(k.x - m.x, 0, k.z - m.z).normalize(), e = sample(TRACKS.luis_garcia, SHOT_T); pos.set(e.x + 4.6, c.h ?? .42, e.z - 3.0).add(shake(s, .006)); tgt.set(k.x * .45 + m.x * .55, .85, k.z * .45 + m.z * .55); fov = c.fov ?? 44; focus = pos.distanceTo(me) * .8 + pos.distanceTo(V(k.x, 0, k.z)) * .2; bokeh = 11; void d; break;
