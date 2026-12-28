@@ -19,7 +19,7 @@ for a in "LR": PARENT.update({f"clavicle_{a}": "spine01", f"upperarm01_{a}": f"c
 B = list(PARENT); I = {b: i for i, b in enumerate(B)}; PAR = [-1 if PARENT[b] is None else I[PARENT[b]] for b in B]
 SWAP = [I[b[:-1] + {"L": "R", "R": "L"}[b[-1]]] if b[-2:] in ("_L", "_R") else I[b] for b in B]
 SKIP = {f"127_{i}" for i in (23, 24, 29, 30, 31, 32, 37, 38)} | {"128_04", "06_06", "06_08", "06_09"}      # agacharse, tirarse o botar un balón
-RATES = (.88, 1.0, 1.14, 1.3, 1.46)
+RATES = (.88, 1.0, 1.14, 1.3, 1.46, 1.62)
 
 
 # ---------- cuaterniones (x, y, z, w)
@@ -106,7 +106,7 @@ def features():
                 tp = c[e] + over * ve - c[:, None]; tl = qr(inv[:, None], np.stack([tp[..., 0], 0 * tp[..., 0], tp[..., 1]], -1))[..., [0, 2]]; dy = ya[e] - ya[:, None]
                 feats += [(tl * np.array([1.5, 1.25, 1., .7])[None, :, None]).reshape(m, 8) * 1.6, np.sin(dy) * .8, np.cos(dy) * .8]
                 out["q"].append(Q); out["h"].append(hl); out["F"].append(np.concatenate(feats, 1)); out["con"].append(con); out["end"].append(np.full(m, tot + m - 1)); out["tag"] += [f"{n}{'m' if mir else ''}x{rate}"] * m; tot += m
-    r = {k: np.concatenate(v) if k != "tag" else np.array(v) for k, v in out.items()}; r["F"] = r["F"].astype(np.float32); r["F2"] = (r["F"] ** 2).sum(1); r["ok"] = np.arange(tot) < r["end"] - 8; print("base", tot, "poses"); return r
+    r = {k: np.concatenate(v) if k != "tag" else np.array(v) for k, v in out.items()}; r["F"] = r["F"].astype(np.float32); r["F2"] = (r["F"] ** 2).sum(1); r["ok"] = np.arange(tot) < r["end"] - 8; r["slow"] = np.array([float(t.split("x")[1]) < 1.2 for t in r["tag"]]); print("base", tot, "poses"); return r
 
 
 def match(D, tr):
@@ -118,7 +118,7 @@ def match(D, tr):
             t = np.concatenate([(tl * np.array([1.5, 1.25, 1., .7])[:, None]).ravel() * 1.6, np.sin(dy) * .8, np.cos(dy) * .8]); nx = min(cur + 1, len(D["F"]) - 1) if cur >= 0 else -1; pose = D["F"][nx, :12] if cur >= 0 else np.zeros(12); g = np.concatenate([pose, t]).astype(np.float32); W = D["F"]
             if cur < 0: cost = ((W[:, 12:] - g[12:]) ** 2).sum(1)
             else: cost = D["F2"] - 2 * W @ g + (g @ g)
-            cost = np.where(D["ok"], cost, 1e9); j = int(cost.argmin())
+            cost = np.where(D["ok"], cost + (D["slow"] * .45 if tr["dribble"] else 0), 1e9); j = int(cost.argmin())
             stay = cost[nx] if cur >= 0 and cur < D["end"][cur] - 1 else 1e9
             if cur < 0: cur = j
             elif cost[j] + .22 < stay * .80 and abs(j - nx) > 6:
@@ -175,8 +175,8 @@ def finish(rig, tr, Q, H, C, plan):
     Q = Q.copy(); Q[:, 0] = qm(qm(Yq, qax([0, 0, 1.], -gauss(lean, 5) * .55)), Q[:, 0]);
     if tr["dribble"]:                                            # conducción: tronco echado sobre el balón y cadera algo más baja
         v = gauss(np.hypot(np.gradient(X), np.gradient(Z)) * FPS, 8); k = smooth(1.5, 5, v)
-        for b, g in (("root", .05), ("spine04", .05), ("spine02", .05)): Q[:, I[b]] = qm(Q[:, I[b]], qax([1., 0, 0], k * g))
-        H = H - np.stack([0 * k, .025 * k, 0 * k], 1)
+        for b, g in (("root", .075), ("spine04", .10), ("spine02", .085), ("neck01", -.07), ("head", -.07)): Q[:, I[b]] = qm(Q[:, I[b]], qax([1., 0, 0], k * g))
+        H = H - np.stack([0 * k, .055 * k, 0 * k], 1)
     root = qr(Yq, H * s); root[:, 0] += X; root[:, 2] += Z; G, P = rig.fk(Q, root); fr = np.arange(N); tg = {}; slip = []
     # altura: el apoyo más bajo toca el césped
     low = np.minimum.reduce([P[:, I[f"toe2_1_{a}"], 1] - rig.toe for a in "LR"] + [P[:, I[f"foot_{a}"], 1] - rig.ankle for a in "LR"]); st = C.any(1); dy = np.interp(fr, fr[st], low[st]) if st.any() else low; dy = np.maximum(gauss(dy, 4), 0) + np.minimum(gauss(np.minimum(dy, 0), 2), 0); P[..., 1] -= dy[:, None]; root[:, 1] -= dy

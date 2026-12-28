@@ -16,15 +16,14 @@ const clock = (t: number) => `28:${String(Math.floor(12 + t)).padStart(2, "0")}`
 export const GoalVideo: React.FC<VideoProps> = ({ shots, showSubtitles, ambientAudio }) => {
   const frame = useCurrentFrame(), { width, height, fps } = useVideoConfig(); let start = 0, i = 0;
   while (i < shots.length - 1 && frame >= start + shots[i].frames) start += shots[i++].frames;
-  const shot = shots[i], u = Math.min(1, (frame - start) / shot.frames), t = shot.t[0] + (shot.t[1] - shot.t[0]) * u, tv = shot.cam.type === "tv", slow = (shot.t[1] - shot.t[0]) / (shot.frames / fps);
-  const flash = Math.max(0, 1 - (frame - start) / 3) * .10;
+  const shot = shots[i], u = Math.min(1, (frame - start) / shot.frames), t = shot.t[0] + (shot.t[1] - shot.t[0]) * u, tv = shot.cam.type === "tv";
+  const flash = Math.max(0, 1 - (frame - start) / 3) * .06;
   return (<AbsoluteFill style={{ background: "black" }}>
-    <AbsoluteFill style={{ filter: tv ? "saturate(1.12) contrast(1.12) brightness(1.12)" : slow < .5 ? "contrast(1.2) saturate(1.2)" : "contrast(1.16) saturate(1.18)" }}>
-      <ThreeCanvas width={width} height={height} shadows={{ type: THREE.PCFShadowMap }} dpr={1} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.55 }} camera={{ fov: 50, near: .05, far: 260 }}>
+    <AbsoluteFill>
+      <ThreeCanvas width={width} height={height} shadows={{ type: THREE.PCFShadowMap }} dpr={1} gl={{ antialias: false, toneMapping: THREE.NoToneMapping }} camera={{ fov: 50, near: .05, far: 260 }}>
         <MatchScene shot={shot} u={u} t={t} seconds={frame / fps} />
       </ThreeCanvas>
     </AbsoluteFill>
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,${tv ? .22 : .4}) 100%)` }} />
     <AbsoluteFill style={{ background: "white", opacity: i && !shot.cont ? flash : 0 }} />
     <Hud2007 home="BAR" away="GET" score={[t > NET_T + .15 ? 2 : 1, 0]} clock={clock(t)} scanlines={tv} banner={shot.replay ? "REPETICIÓN" : undefined} />
     {showSubtitles ? <Subtitles words={captions as Word[]} /> : null}
@@ -43,8 +42,8 @@ const GoalAudio: React.FC<{ shots: Shot[]; fps: number }> = ({ shots, fps }) => 
     start += s.frames;
   });
   return (<>
-    <Html5Audio src={staticFile("audio/crowd_loop.wav")} loop volume={(f) => .30 + .30 * Math.min(1, f / total)} />
-    {roar >= 0 ? <Sequence from={roar} layout="none"><Html5Audio src={staticFile("audio/crowd_roar.wav")} volume={.95} /></Sequence> : null}
+    <Html5Audio src={staticFile("audio/crowd_loop.wav")} loop volume={(f) => .34 + .26 * Math.min(1, f / Math.max(1, roar)) * (1 - Math.min(1, Math.max(0, f - roar) / Math.max(1, total - roar)))} />
+    {roar >= 0 ? <Sequence from={roar} layout="none"><Html5Audio src={staticFile("audio/crowd_roar.wav")} volume={(f) => .95 * Math.min(1, Math.max(0, total - roar - f) / 70)} /></Sequence> : null}
     {ev.map((e, k) => <Sequence key={k} from={e.f} layout="none"><Html5Audio src={staticFile(`audio/${e.src}.wav`)} volume={e.vol} /></Sequence>)}
   </>);
 };

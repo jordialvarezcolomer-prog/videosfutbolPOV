@@ -266,6 +266,22 @@ def build_jersey(B, mat, arm, p):
     return ob
 
 
+def build_sleeves(B, mat, arm):
+    """Manga larga: del borde de la manga corta a la muñeca, algo holgada y recogida en el puño."""
+    J = B.J; mask = np.isin(B.reg, [R["upperarm"], R["forearm"], R["hand"]]) & (np.arange(len(B.V)) < mh.N_BODY); d = np.full(len(B.V), .013, np.float32); ax = {}
+    for s, sg in (("L", 1), ("R", -1)):
+        a, b, w = (np.array(J[f"{k}.{s}"]) for k in ("upperarm01", "lowerarm01", "wrist")); ax[sg] = (Vector(a), Vector(b), Vector(w)); q = B.V[:, 0] * sg > 0; t = ((B.V - b) @ (w - b)) / ((w - b) @ (w - b)); d[q] = np.where(t[q] > 0, .014 - .007 * np.clip(t[q], 0, 1) ** 2, .015)
+    X = B.shell(mask, d, .005, 5); fs = [i for i, fa in enumerate(B.faces) if mask[list(fa)].all()]; ob = make_mesh("sleeves", X, [B.faces[i] for i in fs], B.uv, [B.fuv[i] for i in fs], B.W, mat, arm); planes = []
+    for sg, (a, b, w) in ax.items(): planes += [(a + (b - a) * .60, -(b - a).normalized(), lambda c, sg=sg: c.x * sg > 0), (b + (w - b) * .95, (w - b).normalized(), lambda c, sg=sg: c.x * sg > 0)]
+    cut(ob, planes, 1, .004, 5)
+
+    def uv(co, c):
+        a, b, w = ax[1 if c.x > 0 else -1]; no = (b - a).normalized() if (c - b).dot(w - b) < 0 else (w - b).normalized(); side = Vector((0, 0, 1)).cross(no).normalized(); up = no.cross(side); L = (b - a).length + (w - b).length
+        g = lambda q: math.atan2((q - b).dot(side), (q - b).dot(up)) / (2 * math.pi) + .5
+        s_ = (co - a).dot((b - a).normalized()) if (c - b).dot(w - b) < 0 else (b - a).length + (co - b).dot((w - b).normalized()); return (g(co) + round(g(c) - g(co)), 1 - min(max(s_ / L, 0), 1))
+    cloth_uv(ob, uv); return ob
+
+
 def build_shorts(B, mat, arm):
     J = B.J
     mask = np.isin(B.reg, [R["torso"], R["hips"], R["thigh"], R["shin"]]) & (np.arange(len(B.V)) < mh.N_BODY)
@@ -417,6 +433,8 @@ def build(pid):
     for s, sg in (("L", 1), ("R", -1)):
         A, L = J[f"upperarm01.{s}"], J[f"lowerarm01.{s}"] - J[f"upperarm01.{s}"]
         keep |= (B.reg == R["upperarm"]) & (V[:, 0] * sg > 0) & (((V - A) @ L) / (L @ L) > .45)
+        if p.get("long_sleeves"):                          # el brazo va cubierto: solo queda piel junto a la muñeca
+            Q = J[f"wrist.{s}"] - J[f"lowerarm01.{s}"]; keep &= ~((V[:, 0] * sg > 0) & np.isin(B.reg, [R["upperarm"], R["forearm"]]) & (((V - J[f"lowerarm01.{s}"]) @ Q) / (Q @ Q) < .86))
         K, Hh = J[f"lowerleg01.{s}"][2], J[f"upperleg01.{s}"][2]
         keep |= np.isin(B.reg, [R["thigh"], R["shin"]]) & (V[:, 0] * sg > 0) & (mz > K - .058) & (mz < K + (Hh - K) * .5)
     hand = B.reg == R["hand"]; gk = p.get("gloves")
@@ -435,18 +453,22 @@ def build(pid):
             d = {**d, "offsets": d["offsets"] * p["hair"]["tight"]}
         X = conv(mh.fit_proxy(meta, d, P))
         if name == "hair" and p["hair"].get("length", 1) != 1:        # acorta la melena por debajo de la oreja
-            z0 = J["head"][2] + .03; lo = X[:, 2] < z0
-            X[lo, 2] = z0 - (z0 - X[lo, 2]) * p["hair"]["length"]
-            c = J["head"][:2] + np.array([0, .012]); v = X[lo, :2] - c; r = np.linalg.norm(v, axis=1)
-            t = np.clip((z0 - X[lo, 2]) / .13, 0, 1); rmax = .116 - .022 * t * (p["hair"].get("hug", 0) > 0) + .03 * (p["hair"].get("hug", 0) == 0)
-            X[lo, :2] = c + v * np.minimum(1, rmax / np.maximum(r, 1e-6))[:, None]
+            top = X[:, 2].max(); z0 = top - .12; lo = X[:, 2] < z0; c = J["head"][:2] + np.array([0, .012])
+            ang = np.degrees(np.abs(np.arctan2(X[:, 0] - c[0], -(X[:, 1] - c[1]))))        # 0 = frente, 180 = nuca
+            want = top - np.interp(ang, [35, 60, 90, 120, 180], [.13, .17, .225, .262, .285])        # largo por ángulo: tapa la oreja y acaba en la nuca
+            have = np.array([X[np.abs(ang - a) < 14, 2].min() for a in ang])
+            k = np.where(have < z0 - .01, (z0 - want) / np.maximum(z0 - have, .01), 1)
+            G = np.exp(-((ang[:, None] - ang[None, :]) / 16) ** 2 / 2); k = (G * np.clip(k, .2, 3)).sum(1) / G.sum(1)        # sin saltos de largo entre mechones vecinos
+            X[lo, 2] = z0 - (z0 - X[lo, 2]) * k[lo]
+            v = X[lo, :2] - c; r = np.linalg.norm(v, axis=1); t = np.clip((z0 - X[lo, 2]) / .13, 0, 1)
+            X[lo, :2] = c + v * (np.clip(r, .080 + .004 * t, .116 - .012 * t) / np.maximum(r, 1e-6))[:, None]        # ni dentro de la cabeza ni separado de ella
         fs, fu = mh.faces_of(d)
         r, w = d["refs"].reshape(-1, 3), np.abs(d["weights"].reshape(-1, 3)); w = w / np.maximum(w.sum(1, keepdims=True), 1e-6)
         Wp = (W0[r] * w[..., None]).sum(1)
         if hairweights:
             Wp = np.zeros((len(X), len(BONES) + len(hair_bones)), np.float32); hi = BONES.index("head")
             hz = J["head"][2]; t = np.clip((hz + .035 - X[:, 2]) / .15, 0, 1)
-            back = np.clip((X[:, 1] - J["head"][1] + .01) / .06, 0, 1); side = X[:, 0] > 0
+            back = np.clip((X[:, 1] - J["head"][1] + .01) / .10, 0, 1); side = X[:, 0] > 0
             Wp[:, hi] = 1 - t
             for n, m in (("hair_B", back), ("hair_L", (1 - back) * side), ("hair_R", (1 - back) * ~side)):
                 n1, n2 = [len(BONES) + [b for b, _ in hair_bones].index(n + k) for k in "12"]
@@ -476,7 +498,8 @@ def build(pid):
     team = p["kit"]
     nrm = save_tex(kits.cloth_normal(), "folds", 1024 if hero else 512)
     js = 2048 if hero else 1024
-    build_jersey(B, material("jersey", save_tex(kits.jersey(team, p["number"], p.get("shirt_name")), "jersey", js), rough=.78, normal=nrm, nstr=.8, spec=.25), arm, p)
+    build_jersey(B, material("jersey", save_tex(kits.jersey(team, p["number"], p.get("shirt_name"), hem=not p.get("long_sleeves")), "jersey", js), rough=.78, normal=nrm, nstr=.8, spec=.25), arm, p)
+    if p.get("long_sleeves"): build_sleeves(B, material("sleeves", save_tex(kits.sleeves(team), "sleeves", 1024), rough=.78, normal=nrm, nstr=.8, spec=.25), arm)
     build_shorts(B, material("shorts", save_tex(kits.shorts(team, p["number"]), "shorts", 1024 if hero else 512), rough=.75, normal=nrm, nstr=.8, spec=.25), arm)
     build_socks(B, material("socks", save_tex(kits.socks(team), "socks"), rough=.9, spec=.2), arm)
     bt = p.get("boots", {"main": [30, 30, 32], "accent": [235, 235, 235]})

@@ -1,4 +1,5 @@
-import { ACTORS, ActorDef, BALL_IN, BALL_OUT, SHOT_T, TOUCHES } from "../data/goal";
+import { ACTORS, ActorDef, BALL_IN, SHOT_FROM, SHOT_T, SHOT_V, TOUCHES } from "../data/goal";
+import { simulateNet } from "./net";
 
 const HZ = 120, T0 = -1, T1 = 19, N = (T1 - T0) * HZ + 1;
 /** Velocidad propia (m/s) y zancada (m por ciclo) de cada clip de locomoción: ver animations/clips.json */
@@ -64,11 +65,11 @@ function bake(def: ActorDef, { x, z }: Pos): Track {
     // parado o casi: mira al balón; en carrera: mira hacia donde corre
     const ball = ballAt(T0 + i / HZ), dx = ball[0] - x[i], dz = ball[2] - z[i], d = Math.hypot(dx, dz) || 1;
     const ready = def.ready?.some(([p, q]) => T0 + i / HZ > p && T0 + i / HZ < q);
-    const w = ready ? 0 : smooth(.8, 2.4, v[i]);
+    const w = ready ? 0 : def.dribble && i > 2.1 * HZ ? smooth(.1, .5, v[i]) : smooth(.8, 2.4, v[i]);      // en conducción su rumbo no depende de dónde caiga el toque: el ajuste de zancada converge
     cx[i] = (vx / (v[i] || 1)) * w + (dx / d) * (1 - w); cz[i] = (vz / (v[i] || 1)) * w + (dz / d) * (1 - w);
   }
   // los que terminan en el suelo conservan la orientación de la caída
-  const fall = def.actions?.find((a) => a.until); const fi = fall ? Math.round((fall.at - T0) * HZ) : N, fe = fall ? Math.min(N, Math.round((fall.until! + .45 - T0) * HZ)) : N;
+  const fall = def.actions?.find((a) => a.until); const fi = fall ? Math.round((fall.at - T0) * HZ) : N, fe = fall ? Math.min(N, Math.round((fall.until! + (def.dribble ? .45 : 1) - T0) * HZ)) : N;
   for (let i = fi; i < fe; i++) { cx[i] = cx[fi - 1]; cz[i] = cz[fi - 1]; }
   if (def.holdYaw) { const a = Math.round((def.holdYaw[0] - T0) * HZ), b = Math.round((def.holdYaw[1] - T0) * HZ); for (let i = a; i < b; i++) { cx[i] = cx[a - 1]; cz[i] = cz[a - 1]; } }
   const ema = (a: Float32Array, k: number) => { for (let i = 1; i < N; i++) a[i] = a[i - 1] + (a[i] - a[i - 1]) * k; for (let i = N - 2; i >= 0; i--) a[i] = a[i + 1] + (a[i] - a[i + 1]) * k; };
@@ -89,14 +90,17 @@ export function strideAt(v: number, dribble: boolean) {
   return GAITS[GAITS.length - 1].stride * Math.max(1, v / 8);
 }
 
+const ROLL = 1.25;
+/** Vuelo del remate, choque con la red y botes: se calcula una sola vez. */
+export const NET = simulateNet(SHOT_T, SHOT_FROM, SHOT_V);
 const TP = TOUCHES.map((q): [number, number] => [q.x, q.z]);
 export function ballAt(t: number): [number, number, number] {
   if (t < TOUCHES[0].t) { const x = curve(BALL_IN, 1, t), z = curve(BALL_IN, 3, t), k = smooth(.6, TOUCHES[0].t, t), e = BALL_IN[BALL_IN.length - 1]; return [x + (TP[0][0] - e[1]) * k, .11, z + (TP[0][1] - e[3]) * k]; }
-  if (t >= SHOT_T) return [curve(BALL_OUT, 1, t), Math.max(.11, curve(BALL_OUT, 2, t)), curve(BALL_OUT, 3, t)];
+  if (t >= SHOT_T) { const f = clamp((t - SHOT_T) * NET.hz, 0, NET.frames.length - 1.001), i = Math.floor(f), u = f - i, b = NET.ball, L = (c: number) => b[i * 3 + c] + (b[i * 3 + 3 + c] - b[i * 3 + c]) * u; return [L(0), L(1), L(2)]; }
   let k = TOUCHES.length - 1; while (TOUCHES[k].t > t) k--;
-  const a = TOUCHES[k].t, b = TOUCHES[k + 1]?.t ?? SHOT_T, p = TP[k], q = TP[k + 1] ?? [BALL_OUT[0][1], BALL_OUT[0][3]];
-  const u = (t - a) / (b - a), e = u + .22 * u * (1 - u);                                       // sale rápido y frena por rozamiento
-  return [p[0] + (q[0] - p[0]) * e, .11 + Math.sin(Math.PI * u) * .015, p[1] + (q[1] - p[1]) * e];
+  const a = TOUCHES[k].t, b = TOUCHES[k + 1]?.t ?? SHOT_T, p = TP[k], q = TP[k + 1] ?? [SHOT_FROM[0], SHOT_FROM[2]];
+  const u = (t - a) / (b - a), e = (1 - Math.exp(-ROLL * u)) / (1 - Math.exp(-ROLL));      // golpe seco en la bota (×1,8 de la velocidad media) y frenada por rozamiento hasta el siguiente toque
+  return [p[0] + (q[0] - p[0]) * e, .11 + Math.sin(Math.PI * u) * .03, p[1] + (q[1] - p[1]) * e];
 }
 
 const PATHS = Object.fromEntries(Object.entries(ACTORS).map(([k, d]) => [k, bakePath(d)]));

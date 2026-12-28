@@ -313,7 +313,7 @@
       "height_cm": 169,
       "glb": "characters/messi_2007/messi_2007.glb",
       "profile": "characters/messi_2007/profile.json",
-      "triangles": 60232,
+      "triangles": 64776,
       "joints": 41,
       "morph_targets": [
         "blink",
@@ -566,6 +566,15 @@
         "loop": false,
         "contact_time": 0.32
       },
+      "beaten_side_on": {
+        "duration": 0.98,
+        "loop": false,
+        "contact_time": 0.36
+      },
+      "arms_thrown": {
+        "duration": 2.4,
+        "loop": false
+      },
       "legs_open_beaten": {
         "duration": 0.95,
         "loop": false,
@@ -627,6 +636,18 @@
       },
       "wave_flag": {
         "duration": 1.5,
+        "loop": false
+      },
+      "rise_slide": {
+        "duration": 1.4,
+        "loop": false
+      },
+      "rise_line": {
+        "duration": 1.4,
+        "loop": false
+      },
+      "rise_keeper": {
+        "duration": 1.4,
         "loop": false
       },
       "walk": {

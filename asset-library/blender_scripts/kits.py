@@ -44,7 +44,14 @@ def _center(d, xy, txt, font, fill, stroke=0, sf=None):
     d.text(xy, txt, font=font, fill=fill, anchor="mm", stroke_width=stroke, stroke_fill=sf)
 
 
-def jersey(team, number=None, name=None, flip=False):
+def sleeves(team):
+    """Manga larga: las mismas franjas a lo largo del brazo que la manga de la camiseta y puño vivo."""
+    t = TEAMS[team]; im = Image.new("RGB", (1024, 512), t["a"]); d = ImageDraw.Draw(im)
+    for i in range(4 if t["b"] else 0): d.rectangle([(2 * i + .5) * 128, 0, (2 * i + 1.5) * 128, 512], fill=t["b"])
+    d.rectangle([0, 0, 1024, 26], fill=t["trim"]); return im
+
+
+def jersey(team, number=None, name=None, flip=False, hem=True):
     t = TEAMS[team]
     im = Image.new("RGB", (W, H), t["a"])
     d = ImageDraw.Draw(im)
@@ -57,7 +64,7 @@ def jersey(team, number=None, name=None, flip=False):
             for i in range(4):
                 x = s * W / 2 + (2 * i + .5) * W / 16
                 d.rectangle([x, HT, x + W / 16, H], fill=t["b"])
-    d.rectangle([0, H - 46, W, H], fill=t["trim"])
+    if hem: d.rectangle([0, H - 46, W, H], fill=t["trim"])
     for cx in (0, W / 2):                                # ribete lateral
         for x in (cx, cx + W if cx == 0 else cx):
             d.rectangle([x - 9, 560, x + 9, HT], fill=t["trim"])

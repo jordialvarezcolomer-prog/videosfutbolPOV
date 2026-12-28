@@ -54,13 +54,13 @@ export class Actor {
     root.position.y = y;
     for (const [c, tt, k] of arms) for (const [name, it] of this.clips[c].q) { const b = this.bones.get(name); if (!b || !ARMS.test(name)) continue; const r = it.evaluate(tt) as unknown as number[]; b.quaternion.slerp(Q.set(r[0], r[1], r[2], r[3]), k * .85); }
   }
-  update(t: number, opts: { lookAtBall?: number } = {}) {
+  update(t: number, opts: { lookAtBall?: number; /** abre los brazos (rad): en primera persona no tapan el balón */ spread?: number } = {}) {
     const s = sample(this.track, t), def = this.track.def, layers: Layer[] = [], arms: Layer[] = [], ph = ((s.phase % 1) + 1) % 1;
-    for (const [clip, a0, b0] of def.styles ?? []) { const w = smooth(a0, a0 + .3, t) * (1 - smooth(b0 - .3, b0, t)); if (w > 0) arms.push([clip, ph * this.clips[clip].dur, w]); }
+    for (const [clip, a0, b0] of def.styles ?? []) { const w = smooth(a0, a0 + .3, t) * (1 - smooth(b0 - .3, b0, t)); if (w > 0) arms.push([clip, INFO[clip].loop ? ph * this.clips[clip].dur : Math.min(t - a0, this.clips[clip].dur - 1e-3), w]); }
     for (const ac of def.actions ?? []) {
       const inf = INFO[ac.clip], sp = ac.speed ?? 1, local = (t - ac.at) * sp + (inf.contact_time ?? 0), end = ac.until ? (ac.until - ac.at) * sp + (inf.contact_time ?? 0) + .05 : inf.duration;
       if (local < 0 || local > end) continue;
-      const w = smooth(0, ac.clip === "get_up" ? .02 : .16, local) * (ac.until ? 1 : 1 - smooth(inf.duration - .25, inf.duration, local));
+      const w = smooth(0, /^(get_up|rise)/.test(ac.clip) ? .02 : .16, local) * (ac.until ? 1 : 1 - smooth(inf.duration - .25, inf.duration, local));
       for (const l of layers) l[2] *= 1 - w; layers.push([ac.clip, Math.min(local, inf.duration - 1e-3), w]);
     }
     this.apply(t, layers, arms);
@@ -72,8 +72,17 @@ export class Actor {
     for (const [n, k] of [["neck01", .4], ["head", .6]] as const) this.bones.get(n)!.quaternion.premultiply(Q.setFromEuler(E.set(pitch * k, yaw * k, 0, "YXZ")));
     if (layers.length) this.ground();
     if (def.dribble) this.kickIK(t);
+    if (opts.spread) {
+      this.group.updateMatrixWorld(true); const fwd = new THREE.Vector3(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+      for (const [sd, k] of [["L", 1], ["R", -1]] as const) { const b = this.bones.get("upperarm01_" + sd)!, pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.premultiply(pq.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(fwd, k * opts.spread)).multiply(pq)); }
+    }
     this.hair(t, s.v, ph);
     this.face(t, s.v);
+  }
+  /** Vaivén de la pelvis en la captura respecto a su media de un paso: lateral (x) y vertical (y), en metros. */
+  bob(t: number) {
+    const o = (motionInfo.offsets as Record<string, number>)[this.id], at = (q: number, c: number) => { const f = Math.max(0, Math.min(motionInfo.frames - 1.001, (q - motionInfo.t0) * motionInfo.hz)), i = Math.floor(f), k = o + i * STRIDE + NB * 4 + c, a = this.motion[k], b = this.motion[k + STRIDE]; return (a + (b - a) * (f - i)) / 1e4; };
+    const avg = (c: number) => { let s = 0, n = 0; for (let i = -9; i <= 9; i++) { const w = 1 - Math.abs(i) / 10; s += at(t + i * .045, c) * w; n += w; } return s / n; }, lim = (v: number) => Math.max(-.07, Math.min(.07, v)); return { x: lim(at(t, 0) - avg(0)), y: lim(at(t, 1) - avg(1)) };
   }
   /** Ningún pie se hunde: si la mezcla de clips baja una bota del césped, sube el cuerpo lo justo. */
   private ground() {
@@ -100,10 +109,12 @@ export class Actor {
     const bounce = Math.min(1, v / 6), w = ph * 4 * Math.PI, turn = sample(this.track, t).yaw - sample(this.track, t - .12).yaw, drag = Math.min(.12, v * .015);
     // la melena cuelga: compensa la inclinación de la cabeza para que caiga hacia el suelo y no quede tiesa
     const hq = this.bones.get("head")!.getWorldQuaternion(new THREE.Quaternion()), down = new THREE.Vector3(0, -1, 0).applyQuaternion(hq.invert());
-    const hang = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), down), none = new THREE.Quaternion();
+    const none = new THREE.Quaternion(), rest = new THREE.Vector3(0, 0, -1);
     for (const [b, x, z, p] of [["hair_B", 1, 0, 0], ["hair_L", .5, .35, .4], ["hair_R", .5, -.35, -.4]] as const) for (const [n, k] of [["1", .6], ["2", 1]] as const) {
-      const lag = n === "2" ? 1.1 : .5;
-      this.bones.get(b + n)!.quaternion.setFromEuler(E.set((drag + Math.sin(w - lag + p) * .10 * bounce) * k * x, 0, (Math.sin(w / 2 - lag) * .14 * bounce - turn * .8 + z * drag * .5) * k)).premultiply(none.clone().slerp(hang, (n === "1" ? .3 : .12) * (b === "hair_B" ? 1 : .45)));
+      // cada mechón descansa sobre la cabeza: puede separarse de ella, nunca entrar
+      const lag = n === "2" ? 1.1 : .5, d = down.clone(), side = Math.sign(z); if (side) { d.x = side * Math.max(.04, d.x * side); d.y = Math.max(-.12, Math.min(.05, d.y)); } else { d.x *= .4; d.y = Math.max(.02, Math.min(.16, d.y)); } d.z = Math.min(-.35, d.z); d.normalize();
+      const twist = Math.max(-.12, Math.min(.12, Math.sin(w / 2 - lag) * .10 * bounce - turn * .5));
+      this.bones.get(b + n)!.quaternion.setFromEuler(E.set(Math.max(-.02, Math.min(.16, drag + Math.sin(w - lag + p) * .07 * bounce)) * k * x, side ? -side * Math.abs(twist) * k : 0, side ? 0 : twist * k)).premultiply(none.clone().slerp(new THREE.Quaternion().setFromUnitVectors(rest, d), n === "1" ? .45 : .2));
     }
   }
   private face(t: number, v: number) {
