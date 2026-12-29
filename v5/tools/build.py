@@ -5,8 +5,8 @@ X0, Z0, T = -8., 29., 5.6; G_ = "getafe_defenders_2007/"
 def tint(S): return None
 def make(id, model, segs, pos=(0, 0), yaw=0., low=0., touches=()):
     rig = Rig(model); S = sequence(rig, model, segs, T, pos, np.radians(yaw)); S = posture(rig, S); return rig, S
-MESSI = [dict(c="102_30", r=1.05, a=.12, b=.95), dict(c="102_31", r=1.1, a=.4, b=1.55), dict(c="127_08", r=1.08, a=.3, b=.6), dict(c="127_13", r=1.08, a=.15, b=1.05), dict(c="127_06", r=1.08, a=.45, b=1.0), dict(c="143_01", r=1.0, a=.15, b=.6), dict(c="143_01", r=1.04, a=.15, b=.6), dict(c="143_01", r=1.08, a=.15, b=.6), dict(c="143_01", r=1.08, a=.15, b=.75)]
-TOUCH = [(.39, "L"), (.93, "L"), (1.48, "L"), (2.62, "L"), (3.79, "L"), (4.75, "L")]; R_BALL = .11; ROLL = .55
+MESSI = [dict(c="102_30", r=1.05, a=.12, b=.95), dict(c="102_31", r=1.1, a=.4, b=1.55), dict(c="127_08", r=1.08, a=.3, b=.6, steer=32), dict(c="127_13", r=1.12, a=.15, b=1.15, steer=-90), dict(c="127_08", r=1.1, a=.45, b=.8), dict(c="mx:Two_Cycle_Sprint*5", a=.35, b=4.9, win=.3, r=1.04, steer=60)]
+TOUCH = [(.39, "L"), (.93, "L"), (1.48, "L"), (3.2, "L"), (4.21, "L"), (5.23, "L")]; R_BALL = .11; ROLL = .55
 
 
 def pick(rig, S):
@@ -16,6 +16,7 @@ def pick(rig, S):
         toe = S["P"][:, I[f"toe2_1_{a}"]]; ah = ((toe - S["root"]) * f).sum(1); c = int(t * HZ); w = range(c - 22, c + 23); i = max(w, key=lambda i: ah[i] - 1.2 * max(0, toe[i, 1] - .10) - .3 * abs(i - c) / HZ); out.append(dict(i=i, foot=a, d=[0., min(0, .092 - toe[i, 1]), 0.], f=f[i]))
     return out
 PUSH = 5                                                  # 120es de segon que la bota acompanya la pilota
+def fwd(S): v = np.gradient(gauss(S["root"], 8), axis=0) * HZ; tr = np.arctan2(v[:, 0], v[:, 2]); f = np.stack([np.sin(tr), 0 * tr, np.cos(tr)], 1); a = ((S["P"][:, I["toe2_1_L"]] - S["root"]) * f).sum(1); return [i for i in range(8, len(a) - 8) if a[i] == a[i - 8:i + 9].max() and a[i] > .25]
 def ball_path(S, tc):
     """La bota atrapa la pilota, l'acompanya un instant i la deixa anar; roda frenant-se per la gespa fins al toc següent."""
     n = len(S["P"]); L = []
@@ -30,6 +31,20 @@ def ball_path(S, tc):
         hop = min(.05, .006 * v); tb = .16; B_[i:m, 1] += np.where(u < tb, hop * 4 * u / tb * (1 - u / tb), 0) + np.where((u >= tb) & (u < tb + .09), hop * .3 * 4 * (u - tb) / .09 * (1 - (u - tb) / .09), 0)
     i, p = L[0][0] - PUSH, L[0][1][0]; p1 = np.array([p[0] + .12, p[1] - .42]); u = np.arange(0, i) / i; B_[:i, 0] = p1[0] + (p[0] - p1[0]) * (1 - (1 - u) ** 1.25); B_[:i, 2] = p1[1] + (p[1] - p1[1]) * (1 - (1 - u) ** 1.25)      # la pilota li arriba morint-se
     return B_, [(i, q[-1]) for i, q in L]
+
+
+def nutmeg(P, MP, ball, rng, n=6000):
+    """Col·loca Nacho perquè la pilota li passi neta entre els peus, de cara a Messi i sense tocar-lo."""
+    best = (1e9,); N = len(MP); fl, fr_ = P[:, I["toe2_1_L"]], P[:, I["toe2_1_R"]]; sep = np.hypot(*(fl - fr_)[:, [0, 2]].T); ank = np.hypot(*(P[:, I["foot_L"]] - P[:, I["foot_R"]])[:, [0, 2]].T)
+    for q in range(n):
+        i = int(rng.uniform(1.95, 2.75) * HZ); j = int(rng.uniform(.3, 2.2) * HZ)
+        if ank[j] < .42: continue
+        v = ball[i + 2] - ball[i - 2]; b = np.arctan2(v[0], v[2]); d = P[j, I["foot_L"]] - P[j, I["foot_R"]]; ang = b - np.pi / 2 - np.arctan2(d[0], d[2]) + np.radians(rng.uniform(-22, 22)) + np.pi * (rng.random() < .5); y = qy(ang); mid = (P[j, I["foot_L"]] + P[j, I["foot_R"]]) / 2 * [1, 0, 1]; at = ball[i] * [1, 0, 1] + np.array([rng.uniform(-.06, .06), 0, rng.uniform(-.06, .06)]); kk = np.clip(np.arange(0, N, 4) + j - i, 0, len(P) - 1); W = qr(y, P[kk] - mid) + at
+        h = qr(y, np.array([0, 0, 1.])); face = -(h[0] * v[0] + h[2] * v[2]) / np.hypot(v[0], v[2]); c = max(0, .75 - face) * 3 + (j < 40 or j - i < -240) * 1
+        if c > best[0]: continue
+        gb = ball_gap(W, ball[::4]).min(); gm = gap(W, MP[::4]).min(); c += max(0, .05 - gb) * 60 + max(0, .10 - gm) * 40 + max(0, gm - .35) * 2 + .3 * max(0, (i - j) / HZ)
+        if c < best[0]: best = (c, j - i, ang, mid, at, gm, gb, i / HZ, float(ank[j]), float(face))
+    print(f"  túnel a nacho: cost {best[0]:.2f}, passa als {best[7]:.2f}s, peus separats {best[8]*100:.0f} cm, pilota a {best[6]*100:.1f} cm de les botes, cos de Messi a {best[5]*100:.0f} cm, de cara {best[9]:.2f}"); return best
 
 
 LIMB = [("upperleg01_L", "lowerleg01_L", .085), ("lowerleg01_L", "foot_L", .06), ("foot_L", "toe2_1_L", .045), ("upperleg01_R", "lowerleg01_R", .085), ("lowerleg01_R", "foot_R", .06), ("foot_R", "toe2_1_R", .045), ("root", "spine01", .14), ("spine01", "head", .11), ("upperarm01_L", "lowerarm01_L", .05), ("lowerarm01_L", "wrist_L", .045), ("upperarm01_R", "lowerarm01_R", .05), ("lowerarm01_R", "wrist_R", .045)]
@@ -55,17 +70,17 @@ def shift(S, dt, n):
     """Avança o retarda el jugador; fora de rang es queda la primera o l'última postura."""
     k = np.clip(np.arange(n) + dt, 0, len(S["q"]) - 1); return dict(S, q=S["q"][k].copy(), root=S["root"][k].copy(), con=S["con"][k])
 def main():
-    n = int(T * HZ) + 1; rig, S = make("messi", "messi_2007", MESSI, (X0, Z0), 155); S0 = plant(rig, S, .025); tc = pick(rig, S0); S1 = plant(rig, S, .025, tc); ball, pts = ball_path(S1, tc); report("messi", rig, S1); A = {"messi": ("messi_2007", rig, S1)}; MP = S1["P"]; n = len(MP)
+    n = int(T * HZ) + 1; rig, S = make("messi", "messi_2007", MESSI, (X0, Z0), 185); S0 = plant(rig, S, .025); tc = pick(rig, S0); S1 = plant(rig, S, .025, tc); ball, pts = ball_path(S1, tc); report("messi", rig, S1); A = {"messi": ("messi_2007", rig, S1)}; MP = S1["P"]; n = len(MP)
     for c, (i, p) in zip(tc, pts): j = min(n - 1, i + 2); print(f"  toc {i/HZ:.2f}s {c['foot']} bota-pilota {ball_gap(MP[i:i+1], ball[i:i+1])[0]*100:.1f} cm")
-    lead = np.hypot(*(ball - S1["root"])[:, [0, 2]].T); print("  pilota per davant del maluc (m):", [round(float(x), 2) for x in lead[::18]]); w = np.ones(n, bool)
+    lead = np.hypot(*(ball - S1["root"])[:, [0, 2]].T); print("  peu esquerre endavant:", [round(i / HZ, 2) for i in fwd(S0)]); print("  pilota per davant del maluc (m):", [round(float(x), 2) for x in lead[::18]]); w = np.ones(n, bool)
     for i, _ in pts: w[max(0, i - 9):i + 6] = False
     g = ball_gap(MP, ball); print("  separació mínima pilota-Messi fora dels tocs:", round(g[w].min() * 100, 1), "cm @", round(np.flatnonzero(w)[g[w].argmin()] / HZ, 2)); rng = np.random.default_rng(7)
     D = {
-        "paredes": (G_ + "paredes", [dict(c="102_23", r=1.0, a=.9, b=2.25), dict(c="102_03", r=1.05, a=.12, b=1.1, al="h", turn=25), dict(c="127_08", r=1.05, a=.4, b=.95), dict(c="143_01", r=.95, a=.15, b=.6), dict(c="143_01", r=.95, a=.15, b=.6), dict(c="143_01", r=.95, a=.15, b=.6), dict(c="143_01", r=.95, a=.15, b=.75)], (1.0, (.55, -1.35), -25, 1.15)),
-        "nacho": (G_ + "nacho", [dict(c="102_26", r=1.0, a=.35, b=2.35), dict(c="102_04", r=1.05, a=.1, b=1.1, al="h", turn=-35), dict(c="127_08", r=1.05, a=.4, b=.95, steer=-30), dict(c="143_01", r=.95, a=.15, b=.6), dict(c="143_01", r=.95, a=.15, b=.6), dict(c="143_01", r=.95, a=.15, b=.75)], (2.45, (.5, 1.1), 270, 1.05)),
+        "paredes": (G_ + "paredes", [dict(c="102_23", r=1.0, a=.9, b=2.25), dict(c="102_03", r=1.05, a=.12, b=1.1, al="h", turn=25), dict(c="127_08", r=1.05, a=.4, b=.95, steer=20), dict(c="mx:Two_Cycle_Sprint*5", a=.35, b=4.9, win=.3, r=.84, steer=30)], (1.0, (-.1, -1.45), 5, 1.15)),
+        "nacho": (G_ + "nacho", [dict(c="102_26", r=1.0, a=.35, b=2.35), dict(c="102_04", m=True, r=1.05, a=.1, b=1.1, al="h", steer=85), dict(c="127_08", r=1.05, a=.4, b=.95, steer=20), dict(c="mx:Two_Cycle_Sprint*5", a=.35, b=4.9, win=.3, r=.86, steer=20)], (2.45, (.5, 1.1), 270, 1.05)),
     }
     for k, (model, segs, want) in D.items():
-        rg, s = make(k, model, segs); p0 = plant(rg, s); h0 = np.degrees(head(p0["G"][:, 0]))[min(len(p0["q"]) - 1, int(want[0] * HZ))]; b = place(p0["P"], MP, ball, k, rng, (want[0], want[1], want[2] - h0, want[3])); s = shift(s, b[1], n); y = qy(b[2]); s["root"] = qr(y, s["root"] - b[3]) + b[4]; s["q"][:, 0] = qm(np.broadcast_to(y, (n, 4)), s["q"][:, 0]); s = plant(rg, s); report(k, rg, s); g = gap(s["P"], MP); print(f"  amb Messi: mínim {g.min()*100:.0f} cm als {g.argmin()/HZ:.2f}s; amb la pilota {ball_gap(s['P'], ball).min()*100:.0f} cm"); A[k] = (model, rg, s)
+        rg, s = make(k, model, segs); p0 = plant(rg, s); h0 = np.degrees(head(p0["G"][:, 0]))[min(len(p0["q"]) - 1, int(want[0] * HZ))]; b = nutmeg(p0["P"], MP, ball, rng) if k == "nacho" else place(p0["P"], MP, ball, k, rng, (want[0], want[1], want[2] - h0, want[3])); s = shift(s, b[1], n); y = qy(b[2]); s["root"] = qr(y, s["root"] - b[3]) + b[4]; s["q"][:, 0] = qm(np.broadcast_to(y, (n, 4)), s["q"][:, 0]); s = plant(rg, s); report(k, rg, s); g = gap(s["P"], MP); print(f"  amb Messi: mínim {g.min()*100:.0f} cm als {g.argmin()/HZ:.2f}s; amb la pilota {ball_gap(s['P'], ball).min()*100:.0f} cm"); A[k] = (model, rg, s)
     g = gap(A["paredes"][2]["P"], A["nacho"][2]["P"]); print("  paredes-nacho:", round(g.min() * 100), "cm")
     run = lambda c, r, k: [dict(c=c, r=r, a=.2, b=.75)] * k
     for k, model, segs, pos, ya in (("belenguer", G_ + "belenguer", run("127_08", .95, 9), (12, 27.5), 90), ("zambrotta", "zambrotta_2007", run("127_08", 1.05, 9), (-19, 31.2), 90), ("linier", "referee_2007/assistant_1", run("127_08", .95, 9), (-6, 35.3), 90), ("xavi", "xavi_2007", run("127_08", 1.0, 9), (-17, 26.4), 90)):

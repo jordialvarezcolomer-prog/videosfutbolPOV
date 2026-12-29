@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { staticFile } from "remotion";
-import { ACTORS } from "../data/goal";
+import { ACTORS, ENTERS } from "../data/goal";
 import type { Shot } from "../data/shots";
 import { Actor, handPose } from "../engine/Actor";
 import { ballAt, ballSpin, TRACKS } from "../engine/choreography";
@@ -155,7 +155,7 @@ export const MatchScene: React.FC<{ shot: Shot; u: number; t: number; seconds: n
     // primer l'instant en què s'obre l'obturador: ossos i càmera anteriors per al desenfocament real de cada membre
     placeCamera(cam, shot, u - SHUTTER / shot.frames, tp, seconds - SHUTTER / 60); const prev = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     const fr = new THREE.Frustum().setFromProjectionMatrix(prev), sph = new THREE.Sphere();
-    for (const id of IDS) { const a = actors[id]; a.update(tp); sph.center.copy(a.group.position).setY(1); sph.radius = 2.8; a.group.visible = id === "messi" || fr.intersectsSphere(sph); if (a.group.visible) a.remember(); }
+    for (const id of IDS) { const a = actors[id]; a.update(tp); sph.center.copy(a.group.position).setY(1); sph.radius = 2.8; a.group.visible = t >= (ENTERS[id] ?? 0) && (id === "messi" || fr.intersectsSphere(sph)); if (a.group.visible) a.remember(); }
     const view = placeCamera(cam, shot, u, t, seconds);
     crowd.update(t, cam);
     for (const id of IDS) {

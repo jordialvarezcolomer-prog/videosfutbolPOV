@@ -16,4 +16,10 @@ python v5/tools/build.py && python v5/tools/check.py
 npx remotion render v5/src/index.ts MessiGetafe out/v5-prova.mp4
 ```
 
-Animacions pròpies (Mixamo o altres): deixeu-les a `asset-library/mocap/mixamo/` en FBX, *Without Skin*, 60 fps i sense *In Place*.
+Mixamo: els FBX van a `asset-library/mocap/mixamo/` (*Without Skin*, 60 fps, sense *In Place*). No es pugen al repositori; cal tenir-los en local per tornar a generar l'escena. Un cop copiats:
+
+```bash
+python v5/tools/mixamo.py
+```
+
+A les seqüències de `build.py` es criden com `mx:Nom` i `mx:Nom*5` repeteix el cicle.

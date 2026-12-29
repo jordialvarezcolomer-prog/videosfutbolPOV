@@ -12,7 +12,14 @@ HZ = 120; OUT = ROOT / "asset-library" / "v5"
 _c = {}
 def raw(clip, rig, key):
     if (clip, key) not in _c:
-        names, R, P, _ = bvh.load(ROOT / "v5" / "bvh" / f"{clip}.bvh", HZ); q, r = retarget(names, R, P, rig); _c[clip, key] = (qn(q), r)
+        if clip.startswith("mx:"):                          # Mixamo: 60 fps → 120 per interpolació
+            nm, _, rep = clip[3:].partition("*"); z = np.load(ROOT / "asset-library" / "mocap" / "mixamo" / f"{nm}.npz"); q, r = retarget([dict(Spine="LowerBack", Spine1="Spine", Spine2="Spine1").get(str(n), str(n)) for n in z["names"]], z["R"].astype(float), z["P"].astype(float), rig); q = qn(q); x = np.arange(2 * len(q) - 1) / 2
+            if rep:                                         # cicle tancat: es repeteix sense costura
+                m = len(q) - 1; k = np.arange(m * int(rep) + 1); d = r[-1] - r[0]; r = r[k % m] + (k // m)[:, None] * d * [1, 0, 1]; q = q[k % m].copy(); x = np.arange(2 * len(q) - 1) / 2
+            for i in range(1, len(q)): q[i] = np.where((q[i] * q[i - 1]).sum(-1, keepdims=True) < 0, -q[i], q[i])
+            k = np.minimum(x.astype(int), len(q) - 2); u = (x - k)[:, None]; q = nl(q[k], q[k + 1], u[..., None]); r = np.stack([gauss(np.interp(x, np.arange(len(r)), r[:, j]), 1.5) for j in range(3)], 1)
+        else: names, R, P, _ = bvh.load(ROOT / "v5" / "bvh" / f"{clip}.bvh", HZ); q, r = retarget(names, R, P, rig)
+        _c[clip, key] = (qn(q), r)
     return _c[clip, key]
 def head(q0): f = qr(q0, np.array([0, 0, 1.])); return np.unwrap(np.arctan2(f[:, 0], f[:, 2]))
 def clip(rig, key, c, m=False, r=1.):
@@ -71,7 +78,7 @@ def calm(L, lim, names):
 ARM = [i for i, b in enumerate(B) if b[:4] in ("clav", "uppe", "lowe", "wris") and "leg" not in b]; LEG = [i for i, b in enumerate(B) if "leg" in b or b.startswith("foot")]
 def posture(rig, S, keep=20., k=.45, look=14.):
     """Tronc: respecta la inclinació capturada fins a `keep` graus i en comprimeix l'excés; el cap mira endavant i avall, no al melic."""
-    q = calm(S["q"].copy(), 20, ARM); q = calm(q, 24, LEG); G, P = rig.fk(q, S["root"]); y = head(q[:, 0]); y = gauss(y, 6); f = np.stack([np.sin(y), 0 * y, np.cos(y)], 1); side = np.stack([np.cos(y), 0 * y, -np.sin(y)], 1); t = P[:, I["neck01"]] - P[:, 0]; th = np.degrees(np.arctan2((t * f).sum(1), t[:, 1])); sp = gauss(np.hypot(*np.gradient(S["root"][:, [0, 2]], axis=0).T) * HZ, 14); want = np.where(th > keep, keep + (th - keep) * k, th) + 8 * smooth(4.2, 6.2, sp); d = np.radians(gauss(th - want, 5)); S["trunk"] = want
+    q = calm(S["q"].copy(), 20, ARM); q = calm(q, 24, LEG); G, P = rig.fk(q, S["root"]); y = head(q[:, 0]); y = gauss(y, 6); f = np.stack([np.sin(y), 0 * y, np.cos(y)], 1); side = np.stack([np.cos(y), 0 * y, -np.sin(y)], 1); t = P[:, I["neck01"]] - P[:, 0]; th = np.degrees(np.arctan2((t * f).sum(1), t[:, 1])); sp = gauss(np.hypot(*np.gradient(S["root"][:, [0, 2]], axis=0).T) * HZ, 14); want = np.where(th > keep, keep + (th - keep) * k, th); d = np.radians(gauss(th - want, 5)); S["trunk"] = want
     for b, w in (("spine04", .4), ("spine02", .35), ("spine01", .25)): j = I[b]; g = G[:, PAR[j]]; ax = qr(qc(g), side); q[:, j] = qm(qax(ax, -d * w), q[:, j]); G, P = rig.fk(q, S["root"])
     fw = qr(G[:, I["head"]], np.array([0, 0, 1.])); p = np.degrees(np.arctan2(-fw[:, 1], (fw * f).sum(1))); e = np.radians(gauss(p - (look + (p - look) * .25), 6))
     for b, w in (("neck01", .5), ("head", .5)): j = I[b]; g = G[:, PAR[j]]; q[:, j] = qm(qax(qr(qc(g), side), -e * w), q[:, j]); G, P = rig.fk(q, S["root"])

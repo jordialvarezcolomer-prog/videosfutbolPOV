@@ -6,4 +6,6 @@ export const PERF = perf as unknown as Perf;
 export const ACTORS = PERF.actors;
 export const TOUCHES = PERF.touches;
 /** Instants en què cada defensa queda superat: el públic puja amb cadascun. */
-export const BEATEN = [1.35, 2.75];
+export const BEATEN = [1.35, 2.45];
+/** Nacho entra a escena un cop la càmera ja ha girat: abans passaria per davant de l'objectiu. */
+export const ENTERS: Record<string, number> = { nacho: 1.12 };
