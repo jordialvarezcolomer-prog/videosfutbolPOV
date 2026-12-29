@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 type GLTF = { scene: THREE.Group; animations: THREE.AnimationClip[] };
-import { strands } from "./strands";
+import { cut2007, strands } from "./strands";
 import { NB, STRIDE } from "./layout";
 import { PERF } from "../data/goal";
 import { ballAt, sample, smooth, Track } from "./choreography";
@@ -28,7 +28,8 @@ export class Actor {
       const m = o as THREE.SkinnedMesh;
       if (m.isSkinnedMesh) { m.material = (m.material as THREE.Material).clone(); m.castShadow = !/lashes|brows|teeth|eyes/.test(m.name); m.receiveShadow = true; if (m.name.startsWith("hair")) { const h = m.material as THREE.MeshStandardMaterial; h.roughness = .62; h.color.setScalar(.62); } m.frustumCulled = false; this.meshes[m.name.replace(/_\d+$/, "")] = m; }
     });
-    if (id === "messi" && this.meshes.hair) { const s = strands(this.meshes.hair); this.meshes.hair.parent!.add(s); this.meshes.strands = s; s.receiveShadow = true; (this.meshes.hair.material as THREE.MeshStandardMaterial).color.setScalar(.3); (this.meshes.hair.material as THREE.MeshStandardMaterial).roughness = .95; }
+    if (id === "messi" && this.meshes.hair) { cut2007(this.meshes.hair); const s = strands(this.meshes.hair); this.meshes.hair.parent!.add(s); this.meshes.strands = s; s.receiveShadow = true; (this.meshes.hair.material as THREE.MeshStandardMaterial).color.setScalar(.12); (this.meshes.hair.material as THREE.MeshStandardMaterial).roughness = .95; }
+    const body = PERF.actors[id].body; if (body) { for (const a of ["L", "R"]) { this.bones.get(`upperleg01_${a}`)!.scale.setScalar(body.leg); this.bones.get(`upperarm01_${a}`)!.scale.setScalar(body.arm); } this.bones.get("head")!.scale.set(...body.head); }
     this.bones.forEach((b, n) => { const q = hands.get(n); if (q) b.quaternion.copy(q); });
   }
   update(t: number) {

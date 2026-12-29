@@ -14,6 +14,8 @@ def mesh_at(id, meshes, fr):
     a = J["actors"][id]; j, bn = glb(a["model"]); N = j["nodes"]; par = {c: i for i, q in enumerate(N) for c in q.get("children", [])}; name = {q.get("name"): i for i, q in enumerate(N)}; M = D[a["offset"] + fr * ST:][:ST]; loc = {}
     for i, q in enumerate(N): loc[i] = mats(q.get("rotation", [0, 0, 0, 1]), q.get("translation", [0, 0, 0]))
     for k, b in enumerate(J["bones"]): i = name[b]; loc[i] = mats(M[k * 4:k * 4 + 4], M[-3:] if b == "root" else N[i].get("translation", [0, 0, 0]))
+    for b, k in (("upperleg01_L", "leg"), ("upperleg01_R", "leg"), ("upperarm01_L", "arm"), ("upperarm01_R", "arm"), ("head", "head")):
+        if a.get("body"): loc[name[b]] = loc[name[b]] @ np.diag([*np.broadcast_to(a["body"][k], 3), 1.])
     W = {}
     def w(i):
         if i not in W: W[i] = (w(par[i]) if i in par else np.eye(4)) @ loc[i]

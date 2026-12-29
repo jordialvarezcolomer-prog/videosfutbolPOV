@@ -9,6 +9,18 @@ ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "asset
 import bvh
 from motion_match import B, I, PAR, SWAP, Rig, qm, qc, qn, qr, qy, qax, nl, arc, gauss, retarget, to_local, runs, smooth
 HZ = 120; OUT = ROOT / "asset-library" / "v5"
+BODY = {"messi_2007": dict(leg=.94, arm=.96, head=[1.06, .97, 1.02])}      # Messi: cames curtes, cap una mica més gros i rodó
+_Rig = Rig
+class Rig(_Rig):
+    """L'esquelet del personatge amb les seves proporcions: escala la cama i el braç sencers des del maluc i l'espatlla."""
+    def __init__(s, model):
+        super().__init__(model); s.body = BODY.get(model)
+        if not s.body: return
+        for top, k in (("upperleg01", s.body["leg"]), ("upperarm01", s.body["arm"])):
+            for a in "LR":
+                o = s.J[I[f"{top}_{a}"]].copy()
+                for b in dict(upperleg01=("lowerleg01", "foot", "toe2_1"), upperarm01=("lowerarm01", "wrist"))[top]: j = I[f"{b}_{a}"]; s.J[j] = o + (s.J[j] - o) * k; s.off[j] = s.off[j] * k
+        s.J[:, 1] -= _Rig(model).J[I["upperleg01_L"], 1] * (1 - s.body["leg"]); s.hip = s.J[0, 1]; s.ankle = s.J[I["foot_L"], 1]; s.toe = s.J[I["toe2_1_L"], 1]
 _c = {}
 def raw(clip, rig, key):
     if (clip, key) not in _c:
@@ -22,16 +34,22 @@ def raw(clip, rig, key):
         _c[clip, key] = (qn(q), r)
     return _c[clip, key]
 def head(q0): f = qr(q0, np.array([0, 0, 1.])); return np.unwrap(np.arctan2(f[:, 0], f[:, 2]))
-def clip(rig, key, c, m=False, r=1.):
+def clip(rig, key, c, m=False, r=1., k=1., lo=0.):
     """Captura reescalada en temps i, si cal, emmirallada, amb rumb, velocitat i recolzaments."""
     q, p = raw(c, rig, key)
     if m: q = q[:, SWAP] * np.array([1, -1, -1, 1.]); p = p * np.array([-1, 1, 1.])
-    n = int((len(q) - 1) / r); x = np.arange(n) * r; k = x.astype(int); u = (x - k)[:, None]; q = nl(q[k], q[k + 1], u[..., None]); p = p[k] * (1 - u) + p[k + 1] * u
+    n = int((len(q) - 1) / r); x = np.arange(n) * r; i = x.astype(int); u = (x - i)[:, None]; q = nl(q[i], q[i + 1], u[..., None]); p = p[i] * (1 - u) + p[i + 1] * u
+    if k != 1 or lo: q, p = compact(rig, q, p, k, lo)
     G, P = rig.fk(q, p); lo = min(np.percentile(P[:, I[f"toe2_1_{a}"], 1], 2) for a in "LR") - rig.toe; p = p - [0, lo, 0]; P = P - [0, lo, 0]
     v = np.gradient(np.stack([gauss(p[:, j], 5) for j in range(3)], 1), axis=0) * HZ; con = []
     for a in "LR":
         t = P[:, I[f"toe2_1_{a}"]]; s = np.hypot(*(np.gradient(np.stack([gauss(t[:, j], 1.5) for j in (0, 2)], 1), axis=0) * HZ).T); con.append((t[:, 1] < rig.toe + .055) & (s < 1.1 * r))
     return dict(q=q, p=p, P=P, v=v, h=head(q[:, 0]), sp=np.hypot(v[:, 0], v[:, 2]), con=np.stack(con, 1), n=n)
+def compact(rig, q, p, k, lo):
+    """Gambada curta: encongeix l'espai horitzontal al voltant de la pelvis (els recolzaments segueixen quiets) i abaixa el maluc."""
+    G, P = rig.fk(q, p); p2 = p * [k, 1, k] - [0, lo, 0]; G2, P2 = rig.fk(q, p2); w = np.ones(len(q))
+    for a in "LR": T = P[:, I[f"foot_{a}"]] * [k, 1, k]; G2 = ik(rig, G2, P2, a, T, w)
+    return to_local(G2), p2
 JT = [I[b] for b in ("foot_L", "foot_R", "toe2_1_L", "toe2_1_R", "lowerleg01_L", "lowerleg01_R", "wrist_L", "wrist_R", "spine01")]; JW = np.array([2, 2, 1.5, 1.5, 1.4, 1.4, .4, .4, 1.])
 def frame_dir(c, i, al): return np.arctan2(c["v"][i, 0], c["v"][i, 2]) if al == "v" else c["h"][i]
 def feat(c, i, al):
@@ -39,7 +57,7 @@ def feat(c, i, al):
     return qr(y, loc(i)), qr(y, (loc(b) - loc(a)) * HZ / (b - a)), c["sp"][i]
 def sequence(rig, key, segs, T, pos=(0, 0), yaw=0., fade=.2):
     """Enllaça les captures: busca al voltant de cada tall el parell de fotogrames més semblant (postura i velocitat) i fon 0,2 s."""
-    C = [clip(rig, key, s["c"], s.get("m", False), s.get("r", 1.)) for s in segs]; F = int(fade * HZ); segs = [dict(s, a=s["a"] / s.get("r", 1.), b=s["b"] / s.get("r", 1.)) for s in segs]; en = [int(segs[0]["a"] * HZ)]; ex = []; seams = []
+    C = [clip(rig, key, s["c"], s.get("m", False), s.get("r", 1.), s.get("k", 1.), s.get("lo", 0.)) for s in segs]; F = int(fade * HZ); segs = [dict(s, a=s["a"] / s.get("r", 1.), b=s["b"] / s.get("r", 1.)) for s in segs]; en = [int(segs[0]["a"] * HZ)]; ex = []; seams = []
     for k in range(len(segs) - 1):
         A, D, s, d = C[k], C[k + 1], segs[k], segs[k + 1]; al = d.get("al", "v"); w = int(d.get("win", .12) * HZ); best = (1e9,)
         for i in range(max(en[k] + F, int(s["b"] * HZ) - w), min(A["n"] - F - 2, int(s["b"] * HZ) + w)):
@@ -53,7 +71,7 @@ def sequence(rig, key, segs, T, pos=(0, 0), yaw=0., fade=.2):
     prev = None
     for k, c in enumerate(C):
         if k: psi = psi + frame_dir(C[k - 1], ex[k - 1], segs[k].get("al", "v")) - frame_dir(c, en[k], segs[k].get("al", "v")) + np.radians(segs[k].get("turn", 0))
-        a, b = en[k], ex[k] + (F if k < len(C) - 1 else 0); b = min(b, c["n"] - 1); q = c["q"][a:b].copy(); st = np.radians(segs[k].get("steer", 0)) * smooth(0, 1, np.arange(b - a) / max(1, b - a)); y = qy(np.full(b - a, psi) + st); q[:, 0] = qm(y, q[:, 0]); v = qr(y, c["v_raw"][a:b] if "v_raw" in c else np.gradient(c["p"], axis=0)[a:b] * HZ); h = c["p"][a:b, 1]; con = c["con"][a:b].astype(float); marks.append(len(V))
+        a, b = en[k], ex[k] + (F if k < len(C) - 1 else 0); b = min(b, c["n"] - 1); q = c["q"][a:b].copy(); uu = np.arange(b - a) / max(1, b - a); w0, w1 = segs[k].get("span", (0, 1)); st = np.radians(segs[k].get("steer", 0)) * smooth(w0, w1, uu) + np.radians(segs[k].get("wave", 0)) * np.sin(2 * np.pi * np.clip((uu - w0) / (w1 - w0), 0, 1)) ; y = qy(np.full(b - a, psi) + st); q[:, 0] = qm(y, q[:, 0]); v = qr(y, c["v_raw"][a:b] if "v_raw" in c else np.gradient(c["p"], axis=0)[a:b] * HZ); h = c["p"][a:b, 1]; con = c["con"][a:b].astype(float); marks.append(len(V))
         if prev is None: Q, V, H, K = list(q), list(v), list(h), list(con)
         else:
             f = min(F, len(V) - marks[-2] if len(marks) > 1 else F, len(q)); s0 = len(V) - f; marks[-1] = s0
@@ -76,13 +94,24 @@ def calm(L, lim, names):
             w = np.clip(gauss(np.array([bad[max(0, i - 6):i + 7].max() for i in range(len(L))]), 3), 0, 1)[:, None]; L[:, b] = qn(L[:, b] * (1 - w) + gauss(L[:, b], 4) * w)
     return L
 ARM = [i for i, b in enumerate(B) if b[:4] in ("clav", "uppe", "lowe", "wris") and "leg" not in b]; LEG = [i for i, b in enumerate(B) if "leg" in b or b.startswith("foot")]
-def posture(rig, S, keep=20., k=.45, look=14.):
+def posture(rig, S, keep=18., k=.45, look=14., lean=0.):
     """Tronc: respecta la inclinació capturada fins a `keep` graus i en comprimeix l'excés; el cap mira endavant i avall, no al melic."""
-    q = calm(S["q"].copy(), 20, ARM); q = calm(q, 24, LEG); G, P = rig.fk(q, S["root"]); y = head(q[:, 0]); y = gauss(y, 6); f = np.stack([np.sin(y), 0 * y, np.cos(y)], 1); side = np.stack([np.cos(y), 0 * y, -np.sin(y)], 1); t = P[:, I["neck01"]] - P[:, 0]; th = np.degrees(np.arctan2((t * f).sum(1), t[:, 1])); sp = gauss(np.hypot(*np.gradient(S["root"][:, [0, 2]], axis=0).T) * HZ, 14); want = np.where(th > keep, keep + (th - keep) * k, th); d = np.radians(gauss(th - want, 5)); S["trunk"] = want
+    q = calm(S["q"].copy(), 20, ARM); q = calm(q, 24, LEG); G, P = rig.fk(q, S["root"]); y = head(q[:, 0]); y = gauss(y, 6); f = np.stack([np.sin(y), 0 * y, np.cos(y)], 1); side = np.stack([np.cos(y), 0 * y, -np.sin(y)], 1); t = P[:, I["neck01"]] - P[:, 0]; th = np.degrees(np.arctan2((t * f).sum(1), t[:, 1])); want = np.where(th > keep, keep + (th - keep) * k, th) + lean * smooth(26, 16, th); d = np.radians(gauss(th - want, 5)); S["trunk"] = want
     for b, w in (("spine04", .4), ("spine02", .35), ("spine01", .25)): j = I[b]; g = G[:, PAR[j]]; ax = qr(qc(g), side); q[:, j] = qm(qax(ax, -d * w), q[:, j]); G, P = rig.fk(q, S["root"])
     fw = qr(G[:, I["head"]], np.array([0, 0, 1.])); p = np.degrees(np.arctan2(-fw[:, 1], (fw * f).sum(1))); e = np.radians(gauss(p - (look + (p - look) * .25), 6))
     for b, w in (("neck01", .5), ("head", .5)): j = I[b]; g = G[:, PAR[j]]; q[:, j] = qm(qax(qr(qc(g), side), -e * w), q[:, j]); G, P = rig.fk(q, S["root"])
     return dict(S, q=q)
+
+
+def arms(rig, S, w0=.6, w1=.3):
+    """Braços de Messi: baixos i curts, colzes doblegats a la cintura; en conducció se separen una mica per equilibrar-se."""
+    ref = clip(rig, "messi_2007", "mx:Two_Cycle_Sprint")["q"]; q = S["q"].copy(); sp = gauss(np.hypot(*np.gradient(S["root"][:, [0, 2]], axis=0).T) * HZ, 14); w = (w0 + (w1 - w0) * smooth(4.5, 6.3, sp))[:, None]
+    for b in ARM:
+        r = ref[:, b] * np.sign((ref[:, b] * ref[0, b]).sum(-1, keepdims=True)); m = qn(r.mean(0)); q[:, b] = nl(q[:, b], np.broadcast_to(m, q[:, b].shape), w)
+    return dict(S, q=q)
+def bank(rig, S, g=.55, lim=20.):
+    """S'inclina cap a dins del gir segons la velocitat i el radi, com una moto: gira tot el cos al voltant del punt de suport."""
+    r = S["root"]; v = np.gradient(gauss(r, 12), axis=0) * HZ; sp = np.hypot(v[:, 0], v[:, 2]); y = np.unwrap(np.arctan2(v[:, 0], v[:, 2])); w = gauss(np.gradient(y) * HZ, 10); a = np.radians(np.clip(np.degrees(np.arctan(sp * w / 9.81)) * g, -lim, lim)); ax = np.stack([np.sin(y), 0 * y, np.cos(y)], 1); R = qax(ax, -a); q = S["q"].copy(); q[:, 0] = qm(R, q[:, 0]); up = np.stack([0 * a, r[:, 1], 0 * a], 1); return dict(S, q=q, root=r * [1, 0, 1] + qr(R, up), bank=np.degrees(a))
 
 
 def ik(rig, G, P, a, T, w):

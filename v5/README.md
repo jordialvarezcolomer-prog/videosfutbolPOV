@@ -23,3 +23,5 @@ python v5/tools/mixamo.py
 ```
 
 A les seqüències de `build.py` es criden com `mx:Nom` i `mx:Nom*5` repeteix el cicle.
+
+Messi té proporcions pròpies (`BODY` a `perform.py`) i gambada curta: a cada tram de `MESSI`, `k` encongeix la passa, `lo` abaixa el maluc i `r` puja la cadència.
